@@ -3705,7 +3705,7 @@
     }
 
     function isSoundOn() { return on; }
-    function trackLabel() { const t = tracks[current]; return `${t.title} · ${t.artist}${t.src ? "" : " (placeholder tune)"}`; }
+    function trackLabel() { const t = tracks[current]; return `${t.title} · ${t.artist}`; }
 
     function toggleSound() {
       on = !on;
