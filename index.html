@@ -1,0 +1,4375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>Tanmay Mittal · Portfolio HQ</title>
+  <meta name="description" content="Tanmay Mittal: AI builder and Data Science student. Walk around my HQ." />
+  <meta property="og:title" content="Tanmay Mittal · Portfolio HQ" />
+  <meta property="og:description" content="AI builder and Data Science student. Step inside my pixel-art HQ." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050b1e" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Pixelify+Sans:wght@500;700&display=swap"
+    rel="stylesheet" />
+  <!--
+  SINGLE-FILE PORTFOLIO: double-click to run, no server needed.
+  1) <style>              all styling (scene = "THE OFFICE" section)
+  2) <script id=content>  EDIT THIS: all copy, rooms, projects, colours, links (search TODO)
+  3) <script id=audio>    optional synth sound
+  4) <script id=app>      renderers + interactions
+-->
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    :root {
+      --accent: #f5b400;
+      --accent-ink: #1a1200;
+      --sky-top: #07102c;
+      --sky-mid: #0c1b4a;
+      --sky-horizon: #152456;
+      --ground: #07090f;
+      --window: #e29a3a;
+      --window-deep: #c56a22;
+      --building: #141414;
+      --ink: #f4f1ea;
+      --muted: #b7c0d4;
+      --panel: #12141c;
+      --font: "Instrument Sans", system-ui, sans-serif;
+      --pixel: "Pixelify Sans", ui-monospace, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body,
+    #app {
+      height: 100%;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: #05060a;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    button,
+    a {
+      font: inherit;
+      color: inherit;
+    }
+
+    .scene {
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0d10;
+    }
+
+    .hud {
+      position: absolute;
+      inset: 14px 14px auto 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      flex-wrap: nowrap;
+    }
+
+    .hud>* {
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      background: #111;
+      color: #fff;
+      border: 2px solid #000;
+      padding: 8px 12px;
+      font-family: var(--pixel);
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    .hud-btn:hover {
+      background: #1d1d1d;
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .start {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      transform: translateX(-50%);
+      z-index: 30;
+      text-align: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .scene.is-live .start {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+    }
+
+    .start-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 3px solid #111;
+      padding: 10px 22px;
+      font-family: var(--pixel);
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+    }
+
+    .start-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 #000;
+    }
+
+    .start-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000;
+    }
+
+    .start-hint {
+      margin-top: 10px;
+      display: inline-block;
+      background: #111;
+      color: #eee;
+      font-size: 13px;
+      padding: 4px 10px;
+    }
+
+    .panel {
+      position: absolute;
+      z-index: 40;
+      left: 50%;
+      top: 50%;
+      width: min(520px, calc(100% - 32px));
+      max-height: min(72vh, 640px);
+      overflow: auto;
+      transform: translate(-50%, -46%) scale(0.96);
+      background: var(--panel);
+      border: 3px solid #000;
+      box-shadow: 8px 8px 0 #000;
+      padding: 22px 22px 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s ease;
+    }
+
+    .panel.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .panel-kicker {
+      font-family: var(--pixel);
+      color: var(--accent);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .panel h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .panel-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      background: #111;
+      border: 2px solid #000;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .chips,
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip,
+    .tag {
+      background: #1c2230;
+      border: 1px solid #2c3548;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 99px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: #181c26;
+      border: 1px solid #2a3142;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+    }
+
+    .card h3 {
+      font-size: 16px;
+    }
+
+    .card .meta {
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .socials {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .socials a {
+      color: var(--accent-ink);
+      background: var(--accent);
+      text-decoration: none;
+      padding: 8px 12px;
+      font-family: var(--pixel);
+      border: 2px solid #000;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 50;
+      background: #111;
+      border: 2px solid var(--accent);
+      padding: 8px 12px;
+      font-family: var(--pixel);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+    }
+
+    .toast.is-on {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    @keyframes twinkle {
+
+      0%,
+      100% {
+        opacity: 0.25;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.35);
+      }
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes steam {
+      0% {
+        transform: translateY(4px);
+        opacity: 0.2;
+      }
+
+      100% {
+        transform: translateY(-6px);
+        opacity: 0.8;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .world {
+        transform: scale(0.78) translateY(8%);
+      }
+
+      .scene.is-live .world {
+        transform: scale(0.84) translateY(4%);
+        pointer-events: auto;
+      }
+
+      .hud-btn {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+    }
+
+    /* ---------- additions ---------- */
+    .tip {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 60;
+      pointer-events: none;
+      background: #111;
+      border: 2px solid var(--accent);
+      color: #fff;
+      font-family: var(--pixel);
+      font-size: 12px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    .tip.is-on {
+      opacity: 1;
+    }
+
+    details.card {
+      cursor: default;
+    }
+
+    details.card summary {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.card summary p {
+      margin: 4px 0 0;
+    }
+
+    details.card summary::after {
+      content: "+ more";
+      float: right;
+      margin-top: -22px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    details.card[open] summary::after {
+      content: "– less";
+    }
+
+    .hl {
+      margin: 10px 0 10px 18px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .hl li {
+      margin-bottom: 4px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill,
+    .copy-btn {
+      background: #1c2230;
+      border: 2px solid #000;
+      padding: 5px 12px;
+      font-family: var(--pixel);
+      cursor: pointer;
+    }
+
+    .pill.on,
+    .copy-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .timeline {
+      list-style: none;
+      border-left: 3px solid var(--accent);
+      padding-left: 14px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .tl-item.hide {
+      display: none;
+    }
+
+    .tl-item h3 {
+      font-size: 15px;
+    }
+
+    .tl-item p {
+      font-size: 13px;
+      margin: 2px 0 0;
+    }
+
+    .tl-item .meta {
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .award {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: default;
+    }
+
+    .award .ico {
+      font-size: 26px;
+    }
+
+    .award p {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .socials {
+      flex-wrap: wrap;
+    }
+
+    .socials .copy-btn {
+      color: var(--accent-ink);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ===== THE OFFICE =====  Stage is a fixed 1286×810 canvas; JS scales it to fit (see fit() in main.js). */
+    :root {
+      --brick: #a8452f;
+      --wood: #c8985f;
+      --line: #111;
+    }
+
+    .stage {
+      position: absolute;
+      left: 50%;
+      top: 60px;
+      width: 1286px;
+      height: 810px;
+      transform-origin: top center;
+      background: repeating-linear-gradient(90deg, #c8985f 0 90px, #bd8d55 90px 92px);
+      border: 4px solid var(--line);
+      transition: filter 0.6s, opacity 0.4s;
+    }
+
+    .scene:not(.is-live) .stage {
+      filter: brightness(0.45) blur(1.5px);
+      pointer-events: none;
+    }
+
+    .scene.dim .stage {
+      filter: brightness(0.55) saturate(0.8);
+    }
+
+    .scene.dim .neon {
+      filter: brightness(2);
+    }
+
+    /* wall */
+    .wall {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 160px;
+      border-bottom: 6px solid #5a3a22;
+      background: repeating-linear-gradient(0deg, transparent 0 18px, rgba(0, 0, 0, 0.18) 18px 20px),
+        repeating-linear-gradient(90deg, transparent 0 40px, rgba(0, 0, 0, 0.12) 40px 42px), var(--brick);
+    }
+
+    .logo {
+      position: absolute;
+      left: 280px;
+      top: 30px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+
+    .bird {
+      display: block;
+      width: 62px;
+      height: 46px;
+      background: var(--accent);
+      clip-path: polygon(0 70%, 30% 20%, 62% 0, 100% 38%, 70% 100%, 20% 100%);
+    }
+
+    .psst {
+      position: absolute;
+      left: 270px;
+      top: 96px;
+      background: #fff;
+      border: 2px solid var(--line);
+      font-size: 12px;
+      padding: 2px 6px;
+      color: #111;
+      pointer-events: none;
+    }
+
+    .cork {
+      position: absolute;
+      left: 510px;
+      top: 12px;
+      width: 290px;
+      height: 138px;
+      background: #c58a4a;
+      border: 6px solid #8a5a2c;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 26px 8px 8px;
+    }
+
+    .cork-title {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2px solid var(--line);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .note {
+      border: 0;
+      cursor: pointer;
+      color: #222;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px;
+      text-align: left;
+      box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s;
+    }
+
+    .note:hover {
+      transform: rotate(-3deg) scale(1.06);
+    }
+
+    .n0 {
+      background: #fff3d6;
+    }
+
+    .n1 {
+      background: #ffd9a0;
+    }
+
+    .n2 {
+      background: #ffc9b8;
+    }
+
+    .neon {
+      position: absolute;
+      left: 940px;
+      top: 24px;
+      width: 260px;
+      height: 112px;
+      background: rgba(20, 10, 30, 0.35);
+      border: 2px solid #3a2a50;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      font-family: "Pixelify Sans", cursive;
+      font-size: 40px;
+      line-height: 1.05;
+      color: #ffd1f1;
+      text-shadow: 0 0 6px #ff4fd8, 0 0 18px #ff4fd8, 0 0 30px #7a5cff;
+      animation: flick 5s infinite;
+    }
+
+    .neon span:nth-child(2) {
+      padding-left: 50px;
+    }
+
+    .prop.on-wall {
+      top: 130px;
+    }
+
+    /* rooms */
+    .room {
+      position: absolute;
+      border: 4px solid var(--line);
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.15s;
+    }
+
+    .room:hover {
+      box-shadow: inset 0 0 0 3px var(--accent);
+    }
+
+    .room-title {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      background: #fff;
+      color: #111;
+      border: 2px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .resident {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 140px;
+    }
+
+    .plate {
+      background: #fff;
+      color: #111;
+      border: 2px solid var(--line);
+      padding: 2px 6px;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.15;
+      transition: transform 0.12s;
+    }
+
+    .plate b {
+      display: block;
+      font-size: 12px;
+    }
+
+    .plate small {
+      display: block;
+      font-size: 9px;
+      color: #555;
+    }
+
+    .plate:hover {
+      transform: translateY(-2px);
+      background: var(--accent);
+    }
+
+    .person {
+      cursor: pointer;
+      zoom: 1.8;
+      margin-top: 6px;
+    }
+
+    .person:hover {
+      transform: translateY(-2px);
+    }
+
+    .bubble {
+      position: absolute;
+      left: -8px;
+      top: 40px;
+      background: #fff;
+      color: #111;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      font-size: 11px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    /* props (pure CSS pixel furniture) */
+    .prop {
+      position: absolute;
+      display: block;
+      border: 0;
+      padding: 0;
+      background: none;
+      z-index: 2;
+    }
+
+    button.prop {
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .plant {
+      width: 22px;
+      height: 34px;
+      background: linear-gradient(#3aa05a 0 60%, #d4673a 60%);
+      border: 3px solid var(--line);
+      border-radius: 12px 12px 3px 3px;
+    }
+
+    .sofa {
+      width: 130px;
+      height: 64px;
+      background: #e0583a;
+      border: 4px solid var(--line);
+      border-radius: 18px 18px 6px 6px;
+    }
+
+    .rug {
+      width: 300px;
+      height: 110px;
+      background: repeating-linear-gradient(45deg, #f7d9c4 0 10px, #e8a68a 10px 20px);
+      border: 4px solid #c8553a;
+    }
+
+    .desk {
+      width: 120px;
+      height: 44px;
+      background: #b57a3c;
+      border: 4px solid var(--line);
+      box-shadow: 0 6px 0 #6b4220;
+    }
+
+    .shelf {
+      width: 150px;
+      height: 62px;
+      background: repeating-linear-gradient(90deg, #4aa3e8 0 10px, #ffb703 10px 20px, #e0583a 20px 30px, #3aa05a 30px 40px);
+      border: 4px solid var(--line);
+    }
+
+    .lamp {
+      width: 8px;
+      height: 110px;
+      background: #333;
+      box-shadow: 0 -8px 0 12px #fff0b0;
+    }
+
+    /* 8-bit hero + sofa */
+    .hero {
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      z-index: 5;
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    .hero:hover {
+      filter: brightness(1.2);
+    }
+
+    .hero .px {
+      display: block;
+    }
+
+    .sofa::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -18px;
+      width: 44px;
+      height: 50px;
+      background: #c94a30;
+      border: 4px solid var(--line);
+      border-radius: 12px 12px 0 0;
+    }
+
+    /* TV corner: wooden cabinet (open bay + doors), CRT TV, game console */
+    .cabinet {
+      width: 150px;
+      height: 64px;
+      background: linear-gradient(#a06a34, #7a4a22);
+      border: 4px solid var(--line);
+      border-radius: 4px;
+      box-shadow: 0 6px 0 #4a2a10;
+    }
+
+    .cabinet::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      width: 78px;
+      height: 36px;
+      background: #1d130b;
+      border: 3px solid #4a2a10;
+    }
+
+    .cabinet::after {
+      content: "";
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 46px;
+      height: 36px;
+      border: 3px solid #4a2a10;
+      background: linear-gradient(90deg, transparent 20px, #4a2a10 20px 23px, transparent 23px);
+    }
+
+    .console {
+      width: 64px;
+      height: 16px;
+      background: #2a2d36;
+      border: 3px solid var(--line);
+      border-radius: 3px;
+      z-index: 4;
+    }
+
+    .console::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4cff88;
+      box-shadow: 0 0 6px #4cff88;
+    }
+
+    .console::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 4px;
+      width: 26px;
+      height: 3px;
+      background: #0b0c10;
+    }
+
+    .console:hover,
+    .tv:hover {
+      filter: brightness(1.15);
+    }
+
+    .tv {
+      width: 128px;
+      height: 90px;
+      background: #3a2a1c;
+      border: 5px solid var(--line);
+      border-radius: 10px;
+      z-index: 3;
+      box-shadow: 0 0 26px rgba(120, 200, 255, 0.35);
+    }
+
+    .tv::before {
+      content: "PRESS START";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      right: 34px;
+      bottom: 6px;
+      border: 3px solid var(--line);
+      border-radius: 12px;
+      font: 9px/60px "Pixelify Sans", monospace;
+      text-align: center;
+      color: #fff;
+      animation: txt 1.2s steps(2) infinite;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px), linear-gradient(#1d2b5e 0 62%, #2f8a48 62% 72%, #8a5a2c 72%);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .tv::after {
+      content: "";
+      position: absolute;
+      right: 8px;
+      top: 12px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #bbb;
+      border: 2px solid var(--line);
+      box-shadow: 0 22px 0 0 #999;
+    }
+
+    .tv.off {
+      box-shadow: none;
+    }
+
+    .tv.off::before {
+      background: #0b0b0d;
+      color: transparent;
+      animation: none;
+    }
+
+    .tv.boot::before {
+      animation: boot 1.1s ease-out;
+    }
+
+    @keyframes txt {
+      50% {
+        color: transparent;
+      }
+    }
+
+    @keyframes boot {
+      0% {
+        filter: brightness(5);
+      }
+
+      100% {
+        filter: none;
+      }
+    }
+
+    @keyframes breathe {
+      50% {
+        transform: translateY(-2px);
+      }
+    }
+
+    .pod {
+      width: 130px;
+      height: 170px;
+      background: #cfd8dc;
+      border: 4px solid var(--line);
+      border-radius: 28px;
+    }
+
+    .pod::after {
+      content: "z z z";
+      position: absolute;
+      top: 24px;
+      left: 34px;
+      color: #7a8a92;
+      font-family: "Pixelify Sans";
+    }
+
+    .trophy {
+      width: 34px;
+      height: 40px;
+      background: var(--accent);
+      border: 4px solid var(--line);
+      border-radius: 3px 3px 16px 16px;
+    }
+
+    .prop .px {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    /* buttons centre their content: pin sprites to the corner */
+    .prop.sprite:hover {
+      filter: brightness(1.2);
+    }
+
+    .desk.v {
+      width: 46px;
+      height: 118px;
+    }
+
+    /* vertical table against a side wall */
+    .mug {
+      width: 26px;
+      height: 22px;
+      background: #fff;
+      border: 4px solid var(--line);
+      border-radius: 0 0 10px 10px;
+    }
+
+    .mug.is-brewing::before {
+      content: "~ ~";
+      position: absolute;
+      top: -20px;
+      left: 0;
+      color: #fff;
+      animation: steam 0.9s infinite alternate;
+    }
+
+    .footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .footer a {
+      background: #fff8e8;
+      color: #111;
+      border: 3px solid var(--line);
+      padding: 6px 12px;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      background: var(--accent);
+    }
+
+    /* coins */
+    .hotspot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      z-index: 8;
+      transform: translate(-50%, -50%);
+    }
+
+    .spark {
+      display: block;
+      width: 18px;
+      height: 24px;
+      margin: auto;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--line);
+      box-shadow: 0 0 10px 3px rgba(255, 200, 40, 0.8);
+      animation: spin 1.6s linear infinite;
+    }
+
+    .spark.found {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .coin-ico {
+      display: inline-block;
+      width: 14px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #000;
+      vertical-align: -3px;
+    }
+
+    .hud-btn.hot {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .start {
+      top: 50%;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+    }
+
+    .scene.is-live .start {
+      transform: translate(-50%, -40%);
+    }
+
+    @keyframes spin {
+
+      0%,
+      100% {
+        transform: scaleX(1);
+      }
+
+      50% {
+        transform: scaleX(0.25);
+      }
+    }
+
+    @keyframes flick {
+
+      0%,
+      92%,
+      96%,
+      100% {
+        opacity: 1;
+      }
+
+      94% {
+        opacity: 0.55;
+      }
+
+      98% {
+        opacity: 0.8;
+      }
+    }
+
+    /* people (pixel figures) */
+    .head {
+      width: 12px;
+      height: 12px;
+      background: #2a1a12;
+      border-radius: 50%;
+      margin: 0 auto;
+      border: 2px solid var(--line);
+    }
+
+    .body {
+      width: 18px;
+      height: 16px;
+      background: #1b1b1b;
+      border-radius: 4px 4px 0 0;
+      margin: 1px auto 0;
+    }
+
+    .laptop {
+      width: 22px;
+      height: 10px;
+      background: #4aa3e8;
+      border: 2px solid var(--line);
+      margin: 0 auto;
+      box-shadow: 0 0 8px #4aa3e8;
+    }
+
+    .resident {
+      width: 120px;
+    }
+
+    .plate {
+      max-width: 120px;
+    }
+
+
+    /* ===== more office props (from the Fam reference, re-themed) ===== */
+    .lights {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 6px;
+      height: 8px;
+      z-index: 1;
+      pointer-events: none;
+      animation: twinkle 3s steps(2) infinite;
+      background: repeating-linear-gradient(90deg, #1a1210 0 6px, transparent 6px 52px), repeating-linear-gradient(90deg, transparent 0 26px, #ffcf6a 26px 32px, transparent 32px 52px);
+    }
+
+    @keyframes twinkle {
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    .wall-shelf {
+      position: absolute;
+      top: 160px;
+      height: 6px;
+      background: #2a1a10;
+      border: 2px solid var(--line);
+      z-index: 1;
+    }
+
+    .tab-tag {
+      position: absolute;
+      left: 22px;
+      top: 136px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2px solid var(--line);
+      font-size: 11px;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-left: 8px;
+      background: #111;
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+
+    .frame {
+      width: 56px;
+      height: 44px;
+      background: #1a1a22;
+      border: 4px solid #5a3a22;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2px;
+      font: 9px/1.1 "Pixelify Sans", monospace;
+      color: #ff9aa8;
+    }
+
+    .frame:hover {
+      filter: brightness(1.2);
+    }
+
+    .f-sun {
+      background: radial-gradient(circle at 35% 50%, #ffb703 0 9px, transparent 10px), linear-gradient(transparent 20px, #ff5fa2 20px 28px, transparent 28px), #1a1a22;
+    }
+
+    .f-dot {
+      background: radial-gradient(circle, #111 0 9px, transparent 10px), #ffb703;
+    }
+
+    .f-diamond {
+      background: #ffcf4a;
+    }
+
+    .f-diamond::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      background: #2f9a5a;
+      transform: rotate(45deg);
+    }
+
+    .beanbag {
+      width: 84px;
+      height: 56px;
+      background: #ee8a2e;
+      border: 4px solid var(--line);
+      border-radius: 50% 50% 40% 40%;
+      cursor: pointer;
+    }
+
+    .beanbag.squish {
+      animation: squish 0.4s;
+    }
+
+    @keyframes squish {
+      40% {
+        transform: scale(1.15, 0.7);
+      }
+    }
+
+    .drawer {
+      width: 170px;
+      height: 34px;
+      background: #a06a34;
+      border: 4px solid var(--line);
+      color: #2a1608;
+      text-align: left;
+      padding: 0 10px;
+      font: 700 12px "Instrument Sans", sans-serif;
+      cursor: pointer;
+    }
+
+    .drawer::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      width: 28px;
+      height: 8px;
+      background: #e0583a;
+      border: 2px solid var(--line);
+    }
+
+    .drawer:hover {
+      background: #c88a4a;
+    }
+
+    .bulb {
+      width: 20px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff3b0;
+      border: 3px solid var(--line);
+      box-shadow: 0 0 12px 4px rgba(255, 230, 120, 0.7);
+      cursor: pointer;
+    }
+
+    /* Pixel turntable on the chai counter: tap = music on/off (same as the HUD ♪ button); the record spins and the tonearm drops */
+    .turntable {
+      width: 58px;
+      height: 44px;
+      background: repeating-linear-gradient(90deg, #a05a2c 0 6px, #8f4d24 6px 9px);
+      border: 4px solid var(--line);
+      box-shadow: 0 4px 0 #3a1d0c;
+      cursor: pointer;
+    }
+
+    .turntable .record {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #000;
+      background: conic-gradient(rgba(255, 255, 255, 0.22) 0 8%, transparent 8% 50%, rgba(255, 255, 255, 0.16) 50% 58%, transparent 58%),
+        radial-gradient(circle, #fff 0 1.5px, #e8512a 2px 6px, #111 6.5px 8px, #2c2c2c 8.5px 9.5px, #111 10px 12px, #2c2c2c 12.5px 13.5px, #111 14px);
+    }
+
+    .turntable.on .record {
+      animation: vspin 1.4s linear infinite;
+    }
+
+    .turntable .arm {
+      position: absolute;
+      right: 5px;
+      top: 3px;
+      width: 3px;
+      height: 26px;
+      background: #d8d8d8;
+      border-radius: 2px;
+      transform-origin: 50% 3px;
+      transform: rotate(18deg);
+      transition: transform 0.5s;
+    }
+
+    .turntable .arm::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: -4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #999;
+      border: 2px solid #000;
+    }
+
+    .turntable.on .arm {
+      transform: rotate(34deg);
+    }
+
+    .turntable:hover {
+      filter: brightness(1.12);
+    }
+
+    @keyframes vspin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .whiteboard {
+      width: 92px;
+      height: 62px;
+      border: 4px solid #3a3a44;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      background-image: linear-gradient(#2f9a5a, #2f9a5a), linear-gradient(#d9534f, #d9534f), linear-gradient(#2f9a5a, #2f9a5a), linear-gradient(#333, #333), linear-gradient(#333, #333), linear-gradient(#333, #333), linear-gradient(#fff, #fff);
+      background-size: 22px 12px, 22px 12px, 20px 12px, 2px 14px, 2px 14px, 2px 14px, 100% 100%;
+      background-position: 8px 8px, 36px 8px, 64px 8px, 19px 22px, 47px 22px, 73px 22px, 0 0;
+    }
+
+    .rack {
+      width: 34px;
+      height: 110px;
+      background: repeating-linear-gradient(0deg, #222 0 10px, #111 10px 12px);
+      border: 4px solid var(--line);
+      cursor: pointer;
+    }
+
+    .rack::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      width: 16px;
+      height: 60px;
+      background: repeating-linear-gradient(0deg, #ffcf4a 0 3px, transparent 3px 9px);
+      animation: twinkle 1s steps(2) infinite;
+    }
+
+    .awning {
+      width: 100%;
+      height: 20px;
+      background: repeating-linear-gradient(90deg, #ff9a3c 0 14px, #fff 14px 28px);
+      z-index: 1;
+    }
+
+    .ladder {
+      width: 30px;
+      height: 110px;
+      border: 4px solid var(--line);
+      border-top: 0;
+      border-bottom: 0;
+      background: repeating-linear-gradient(0deg, var(--line) 0 4px, transparent 4px 18px);
+    }
+
+    .pod {
+      cursor: pointer;
+    }
+
+    .pod.asleep {
+      background: #b9c7cf;
+    }
+
+    .pod.asleep::after {
+      animation: zz 1.6s linear infinite;
+    }
+
+    @keyframes zz {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-26px);
+        opacity: 0;
+      }
+    }
+
+    /* Brick wall: running-bond pattern (each row offset by half a brick). Tile is generated SVG; tweak colours/size in the data URI. */
+    .wall {
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22168%22%20height%3D%2280%22%3E%3Crect%20width%3D%22168%22%20height%3D%2280%22%20fill%3D%22%235e2418%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b9523a%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23a8412a%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%239f3d27%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23a3452e%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%2217%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23c25a3e%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b9523a%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23c25a3e%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23c25a3e%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2221%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2237%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23a8412a%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22-41%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2243%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%239f3d27%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2285%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%239f3d27%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22127%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%2241%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22169%22%20y%3D%2257%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23a8412a%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22-20%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23c25a3e%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%239f3d27%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22106%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23b0482f%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22148%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%2218%22%20fill%3D%22%23c25a3e%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2261%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%23d4735a%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22190%22%20y%3D%2277%22%20width%3D%2240%22%20height%3D%222%22%20fill%3D%22%236e2a1c%22%20opacity%3D%22.6%22%2F%3E%3C%2Fsvg%3E") 0 0 / 168px 80px, #5e2418;
+      image-rendering: pixelated;
+    }
+
+    /* ===== Warm panel theme: cream paper + brown ink (matches the office floors). Edit the 4 vars to re-tint every panel. ===== */
+    .panel {
+      --ink: #2a1608;
+      --muted: #6b4a2e;
+      --panel: #fbf0dc;
+      color: var(--ink);
+    }
+
+    .panel-kicker {
+      color: #a8541c;
+    }
+
+    .panel-close {
+      background: #f0dfc0;
+      color: #2a1608;
+    }
+
+    .panel-close:hover {
+      background: var(--accent);
+    }
+
+    .panel .card {
+      background: #fff8e8;
+      border: 1px solid #dcc59b;
+    }
+
+    .panel .card:hover,
+    .panel details.card[open] {
+      border-color: #c27a1a;
+    }
+
+    .panel .card .meta,
+    .panel .tl-item .meta,
+    .panel details.card summary::after {
+      color: #a8541c;
+    }
+
+    .panel .chip,
+    .panel .tag {
+      background: #f0dfc0;
+      border-color: #d4b98a;
+      color: #4a2e14;
+    }
+
+    .panel .pill {
+      background: #f0dfc0;
+      color: #2a1608;
+    }
+
+    .panel .pill.on,
+    .panel .copy-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .panel .timeline {
+      border-left-color: #c27a1a;
+    }
+
+    /* Journey: red-pin map + emerald carpet */
+    .jmap {
+      width: 196px;
+      height: 124px;
+      border: 4px solid #5a3a22;
+      background-color: #f1dcae;
+      background-image: repeating-linear-gradient(0deg, rgba(120, 80, 30, 0.14) 0 1px, transparent 1px 14px), repeating-linear-gradient(90deg, rgba(120, 80, 30, 0.14) 0 1px, transparent 1px 14px);
+      box-shadow: inset 0 0 18px rgba(120, 70, 20, 0.45), 0 4px 0 #3a2210;
+    }
+
+    .jmap svg {
+      display: block;
+      pointer-events: none;
+    }
+
+    .pin {
+      width: 16px;
+      height: 16px;
+      background: #e0332b;
+      border: 2px solid #111;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .pin::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .pin:hover {
+      filter: brightness(1.25) drop-shadow(0 0 4px #ff6a5e);
+    }
+
+    .carpet {
+      width: 188px;
+      height: 48px;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 6px, transparent 6px 12px), #1fa56f;
+      border: 3px solid #0b6b49;
+      box-shadow: inset 0 0 0 3px #2bc78c, 0 3px 0 #08503a;
+    }
+
+    /* Skill Lab wall: charts + bookshelf */
+    .chart {
+      width: 90px;
+      height: 70px;
+      background: #fff8e8;
+      border: 4px solid #5a3a22;
+      box-shadow: 0 4px 0 #3a2210;
+      cursor: pointer;
+    }
+
+    .chart svg {
+      display: block;
+      pointer-events: none;
+    }
+
+    .chart:hover {
+      filter: brightness(1.05);
+    }
+
+    .bookshelf {
+      width: 170px;
+      height: 80px;
+      border: 4px solid #5a3a22;
+      box-shadow: 0 4px 0 #3a2210;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      background-image:
+        repeating-linear-gradient(90deg, #c0392b 0 7px, #e8b04a 7px 12px, #2f6fb5 12px 20px, #3aa05a 20px 26px, #7a5cff 26px 31px, #f4efe6 31px 36px),
+        linear-gradient(#8a5a2c, #8a5a2c),
+        repeating-linear-gradient(90deg, #2f9a8a 0 9px, #d9534f 9px 13px, #f2c14e 13px 21px, #4a90d9 21px 27px, #8a4a2c 27px 33px, #e9ecef 33px 37px),
+        linear-gradient(#8a5a2c, #8a5a2c), linear-gradient(#3a2210, #3a2210);
+      background-size: 100% 28px, 100% 4px, 100% 28px, 100% 4px, 100% 100%;
+      background-position: 0 4px, 0 32px, 0 38px, 0 66px, 0 0;
+    }
+
+    .bookshelf:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Coffee bar, record sleeve, window; TV corner scaled down */
+    .bar {
+      width: 214px;
+      height: 44px;
+      border: 4px solid var(--line);
+      border-top: 8px solid #e9d3a8;
+      box-shadow: 0 4px 0 #3a1d0c;
+      background: linear-gradient(90deg, transparent 0 68px, #5a3a22 68px 70px, transparent 70px 138px, #5a3a22 138px 140px, transparent 140px), linear-gradient(#b57a3c, #8a5a2c);
+    }
+
+    .sleeve {
+      width: 24px;
+      height: 24px;
+      background: #2a2a30;
+      border: 3px solid var(--line);
+      cursor: pointer;
+    }
+
+    .sleeve::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e8512a;
+      box-shadow: 0 0 0 2px #111;
+    }
+
+    .sleeve:hover {
+      filter: brightness(1.25);
+    }
+
+    .window {
+      width: 110px;
+      height: 70px;
+      border: 5px solid #f4efe6;
+      outline: 3px solid #5a3a22;
+      box-shadow: 0 5px 0 #5a3a22;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      transition: filter 0.2s;
+      background-image: radial-gradient(circle at 78% 30%, #ffe27a 0 9px, transparent 10px), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#8fd0ff, #cfeeff);
+      background-size: 100% 100%, 24px 8px, 12px 6px, 100% 100%;
+      background-position: 0 0, 10px 40px, 18px 34px, 0 0;
+    }
+
+    .window::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      margin-left: -2px;
+      background: #f4efe6;
+    }
+
+    .window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 5px;
+      margin-top: -2px;
+      background: #f4efe6;
+    }
+
+    .window.night {
+      background-image: radial-gradient(circle at 78% 30%, #f4efe6 0 7px, transparent 8px), radial-gradient(circle at 20% 22%, #fff 0 1px, transparent 2px), radial-gradient(circle at 38% 62%, #fff 0 1px, transparent 2px), radial-gradient(circle at 60% 20%, #fff 0 1px, transparent 2px), linear-gradient(#0d1a3d, #1d2f66);
+      background-size: 100% 100%;
+      background-position: 0 0;
+    }
+
+    .window:hover {
+      filter: brightness(1.08);
+    }
+
+    .tv,
+    .cabinet,
+    .console {
+      transform: scale(0.78);
+      transform-origin: left bottom;
+    }
+
+    /* smaller TV corner; sizes below are the unscaled originals */
+    /* Hall floor: horizontal planks with staggered seams (generated SVG tile) */
+    .stage {
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%22104%22%3E%3Crect%20width%3D%22240%22%20height%3D%22104%22%20fill%3D%22%238a5a2c%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%22159%22%20height%3D%2224%22%20fill%3D%22%23b98650%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%22159%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22134%22%20y%3D%2216%22%20width%3D%2211%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2251%22%20y%3D%2215%22%20width%3D%2215%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22161%22%20y%3D%221%22%20width%3D%2219%22%20height%3D%2224%22%20fill%3D%22%23c4935a%22%2F%3E%3Crect%20x%3D%22161%22%20y%3D%221%22%20width%3D%2219%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22164%22%20y%3D%228%22%20width%3D%2215%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22165%22%20y%3D%229%22%20width%3D%229%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%221%22%20width%3D%2219%22%20height%3D%2224%22%20fill%3D%22%23c4935a%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%221%22%20width%3D%2219%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%2217%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22186%22%20y%3D%2213%22%20width%3D%2215%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22201%22%20y%3D%221%22%20width%3D%2239%22%20height%3D%2224%22%20fill%3D%22%23c4935a%22%2F%3E%3Crect%20x%3D%22201%22%20y%3D%221%22%20width%3D%2239%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22224%22%20y%3D%229%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22220%22%20y%3D%228%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2227%22%20width%3D%2219%22%20height%3D%2224%22%20fill%3D%22%23c4935a%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2227%22%20width%3D%2219%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2240%22%20width%3D%2213%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%225%22%20y%3D%2242%22%20width%3D%2211%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2227%22%20width%3D%2259%22%20height%3D%2224%22%20fill%3D%22%23c4935a%22%2F%3E%3Crect%20x%3D%2221%22%20y%3D%2227%22%20width%3D%2259%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2238%22%20y%3D%2243%22%20width%3D%2212%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%2233%22%20width%3D%229%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2281%22%20y%3D%2227%22%20width%3D%2299%22%20height%3D%2224%22%20fill%3D%22%23b98650%22%2F%3E%3Crect%20x%3D%2281%22%20y%3D%2227%22%20width%3D%2299%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22119%22%20y%3D%2239%22%20width%3D%2216%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2294%22%20y%3D%2244%22%20width%3D%2212%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2227%22%20width%3D%2259%22%20height%3D%2224%22%20fill%3D%22%23cfa066%22%2F%3E%3Crect%20x%3D%22181%22%20y%3D%2227%22%20width%3D%2259%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22198%22%20y%3D%2241%22%20width%3D%2212%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22185%22%20y%3D%2234%22%20width%3D%229%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2253%22%20width%3D%2239%22%20height%3D%2224%22%20fill%3D%22%23b98650%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2253%22%20width%3D%2239%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%226%22%20y%3D%2259%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2262%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2241%22%20y%3D%2253%22%20width%3D%2259%22%20height%3D%2224%22%20fill%3D%22%23b98650%22%2F%3E%3Crect%20x%3D%2241%22%20y%3D%2253%22%20width%3D%2259%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2268%22%20y%3D%2270%22%20width%3D%2214%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2270%22%20y%3D%2260%22%20width%3D%2211%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22101%22%20y%3D%2253%22%20width%3D%2239%22%20height%3D%2224%22%20fill%3D%22%23cfa066%22%2F%3E%3Crect%20x%3D%22101%22%20y%3D%2253%22%20width%3D%2239%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22114%22%20y%3D%2260%22%20width%3D%2212%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22114%22%20y%3D%2259%22%20width%3D%2214%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22141%22%20y%3D%2253%22%20width%3D%2299%22%20height%3D%2224%22%20fill%3D%22%23c8985f%22%2F%3E%3Crect%20x%3D%22141%22%20y%3D%2253%22%20width%3D%2299%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22161%22%20y%3D%2262%22%20width%3D%229%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22145%22%20y%3D%2259%22%20width%3D%2215%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2279%22%20width%3D%2259%22%20height%3D%2224%22%20fill%3D%22%23b98650%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%2279%22%20width%3D%2259%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2288%22%20width%3D%2210%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2230%22%20y%3D%2295%22%20width%3D%2214%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2279%22%20width%3D%2219%22%20height%3D%2224%22%20fill%3D%22%23c8985f%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2279%22%20width%3D%2219%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2265%22%20y%3D%2291%22%20width%3D%2211%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%2289%22%20width%3D%2212%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%2281%22%20y%3D%2279%22%20width%3D%2279%22%20height%3D%2224%22%20fill%3D%22%23c8985f%22%2F%3E%3Crect%20x%3D%2281%22%20y%3D%2279%22%20width%3D%2279%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%2297%22%20y%3D%2287%22%20width%3D%2214%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22138%22%20y%3D%2294%22%20width%3D%229%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22161%22%20y%3D%2279%22%20width%3D%2279%22%20height%3D%2224%22%20fill%3D%22%23c8985f%22%2F%3E%3Crect%20x%3D%22161%22%20y%3D%2279%22%20width%3D%2279%22%20height%3D%222%22%20fill%3D%22%23dbb47c%22%20opacity%3D%22.55%22%2F%3E%3Crect%20x%3D%22173%22%20y%3D%2288%22%20width%3D%2215%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22180%22%20y%3D%2285%22%20width%3D%2213%22%20height%3D%221%22%20fill%3D%22%23a9763e%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E") 0 0 / 240px 104px, #c8985f;
+    }
+
+    /* Deeper emerald carpet + cat contrast (shadow under the cat) */
+    .carpet {
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 6px, transparent 6px 12px), #0e7a52;
+      border: 3px solid #07503a;
+      box-shadow: inset 0 0 0 3px #14a06d, 0 3px 0 #053a2a;
+    }
+
+    .catshadow {
+      width: 72px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .cat-sit {
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+    }
+
+    /* Modern flat-screen TV (overrides the old CRT rules) */
+    .tv {
+      width: 128px;
+      height: 74px;
+      background: #0c0c10;
+      border: 3px solid #0a0a0e;
+      border-radius: 4px;
+      box-shadow: 0 0 24px rgba(120, 200, 255, 0.35);
+    }
+
+    .tv::before {
+      content: "▶ PLAY";
+      left: 2px;
+      top: 2px;
+      right: 2px;
+      bottom: 2px;
+      border: 0;
+      border-radius: 2px;
+      padding-top: 46px;
+      font: 9px/1 "Pixelify Sans", monospace;
+      text-align: center;
+      color: #fff;
+      animation: txt 1.2s steps(2) infinite;
+      background: linear-gradient(#38ff9a, #38ff9a) 56px 40px / 16px 5px no-repeat, linear-gradient(#ff5fa2, #ff5fa2) 22px 8px / 12px 8px no-repeat, linear-gradient(#ffb703, #ffb703) 58px 8px / 12px 8px no-repeat, linear-gradient(#7aa2ff, #7aa2ff) 94px 8px / 12px 8px no-repeat,
+        radial-gradient(circle, #fff 0 1px, transparent 2px) 10px 24px / 34px 28px, #070b1f;
+      box-shadow: none;
+    }
+
+    .tv::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: auto;
+      right: auto;
+      bottom: -7px;
+      width: 44px;
+      height: 5px;
+      margin-left: -22px;
+      border-radius: 0;
+      background: #2a2d34;
+      border: 2px solid #111;
+      box-shadow: none;
+    }
+
+    /* Arcade overlay */
+    .arcade {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(5, 5, 12, 0.88);
+    }
+
+    .arcade.is-open {
+      display: flex;
+    }
+
+    .tv-big {
+      position: relative;
+      width: min(96vw, calc((100vh - 150px) * 1.333), 720px);
+      background: #15151b;
+      border: 10px solid #0a0a0e;
+      border-radius: 14px;
+      box-shadow: 0 0 60px rgba(120, 200, 255, 0.35), 0 16px 0 #0a0a0e;
+    }
+
+    .tv-big canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #070b1f;
+      image-rendering: pixelated;
+    }
+
+    .arcade-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      color: #bbb;
+      font: 12px "Pixelify Sans", monospace;
+    }
+
+    .arc-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .arc-btns button {
+      min-width: 64px;
+      padding: 12px 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 3px solid #000;
+      font: 700 14px "Pixelify Sans", monospace;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .arcade-close {
+      position: absolute;
+      right: -18px;
+      top: -18px;
+      width: 34px;
+      height: 34px;
+      background: #fff;
+      color: #111;
+      border: 3px solid #000;
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    /* Table lamp + side table */
+    .sidetable {
+      width: 44px;
+      height: 34px;
+      background: linear-gradient(#c88a4a 0 6px, #8a5a2c 6px);
+      border: 3px solid var(--line);
+    }
+
+    .lamp-sprite {
+      transition: filter 0.2s;
+      cursor: pointer;
+    }
+
+    .lamp-sprite.on {
+      filter: drop-shadow(0 0 12px #ffd27a) drop-shadow(0 0 4px #ffe9b0);
+    }
+
+    .lamp-sprite:not(.on) {
+      filter: brightness(0.55);
+    }
+
+    /* Wins: medal shelf with hanging medals, framed certificates */
+    .medals {
+      width: 280px;
+      height: 78px;
+      cursor: pointer;
+    }
+
+    .medals .shelf-board {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 8px;
+      background: #8a5a2c;
+      border: 2px solid var(--line);
+      box-shadow: 0 3px 0 #4a2a10;
+    }
+
+    .medals .medal {
+      position: absolute;
+      top: 8px;
+      width: 16px;
+      height: 38px;
+      transform-origin: top center;
+      animation: swing 3s ease-in-out infinite;
+    }
+
+    .medals .medal::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 0;
+      width: 6px;
+      height: 20px;
+      background: repeating-linear-gradient(90deg, #d9534f 0 2px, #fff 2px 4px, #2b6cb0 4px 6px);
+      border: 1px solid #111;
+    }
+
+    .medals .medal::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 20px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #111;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.6) 0 3px, transparent 4px), var(--m, #f2c14e);
+    }
+
+    .medals .m2 {
+      --m: #c9ced6;
+    }
+
+    .medals .m3 {
+      --m: #cd7f32;
+    }
+
+    .medals .medal:nth-of-type(1) {
+      left: 14px;
+    }
+
+    .medals .medal:nth-of-type(2) {
+      left: 58px;
+      animation-delay: -0.6s;
+    }
+
+    .medals .medal:nth-of-type(3) {
+      left: 102px;
+      animation-delay: -1.2s;
+    }
+
+    .medals .medal:nth-of-type(4) {
+      left: 146px;
+      animation-delay: -1.8s;
+    }
+
+    .medals .medal:nth-of-type(5) {
+      left: 190px;
+      animation-delay: -2.4s;
+    }
+
+    .medals .medal:nth-of-type(6) {
+      left: 234px;
+      animation-delay: -0.3s;
+    }
+
+    @keyframes swing {
+      50% {
+        transform: rotate(4deg);
+      }
+    }
+
+    .cert {
+      width: 56px;
+      height: 42px;
+      border: 4px solid #5a3a22;
+      background-color: #fff8e8;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #3a2210;
+      background-repeat: no-repeat;
+      background-image: linear-gradient(#b9a77c, #b9a77c), linear-gradient(#b9a77c, #b9a77c), linear-gradient(#b9a77c, #b9a77c), radial-gradient(circle, #d9534f 0 4px, transparent 5px);
+      background-size: 34px 2px, 28px 2px, 22px 2px, 14px 14px;
+      background-position: 9px 6px, 12px 12px, 15px 18px, 32px 20px;
+    }
+
+    .cert:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Brew-your-own panel */
+    .brew-title {
+      font-size: 16px;
+      margin: 14px 0 8px;
+    }
+
+    .brew-row {
+      display: flex;
+      gap: 28px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .cup {
+      position: relative;
+      flex: none;
+      width: 96px;
+      height: 108px;
+      margin: 12px 26px 0 8px;
+      padding: 0;
+      background: #f4f6f1;
+      border: 4px solid #111;
+      cursor: pointer;
+    }
+
+    .cup::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: -10px;
+      height: 6px;
+      background: #111;
+    }
+
+    .cup::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      top: 26px;
+      width: 20px;
+      height: 36px;
+      border: 4px solid #111;
+      border-left: 0;
+      border-radius: 0 14px 14px 0;
+    }
+
+    .cup-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: var(--drink, #c98a52);
+      transition: height 1.6s ease-out, background 0.3s;
+    }
+
+    .cup.filled .cup-fill {
+      height: 82%;
+    }
+
+    .cup .steam {
+      position: absolute;
+      left: 26px;
+      top: -36px;
+      opacity: 0;
+      color: #8a6a4a;
+      font-size: 18px;
+    }
+
+    .cup.filled .steam {
+      opacity: 1;
+      animation: brewsteam 0.9s infinite alternate;
+    }
+
+    @keyframes brewsteam {
+      to {
+        transform: translateY(-6px);
+        opacity: 0.4;
+      }
+    }
+
+    .brew-side {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .brew-side .chips {
+      margin: 6px 0 12px;
+    }
+
+    button.chip {
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .panel .chip.on {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: #111;
+    }
+
+    .brew-msg {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+
+    /* Café conversation bubbles */
+    .tbubble {
+      max-width: 104px;
+      background: #fff;
+      color: #111;
+      border: 2px solid #111;
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      line-height: 1.25;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .tbubble.on {
+      opacity: 1;
+    }
+
+    .tbubble::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      bottom: -6px;
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-right: 2px solid #111;
+      border-bottom: 2px solid #111;
+      transform: rotate(45deg);
+    }
+
+    .tb-guest::after {
+      left: auto;
+      right: 22px;
+    }
+
+    /* ===== Landing page: HQ exterior at night. Interior + HUD stay hidden until the visitor enters. ===== */
+    .scene:not(.is-live) .stage,
+    .scene:not(.is-live) .hud {
+      visibility: hidden;
+    }
+
+    .scene.is-live .stage {
+      animation: stageIn 0.7s ease-out;
+    }
+
+    @keyframes stageIn {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .landing {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      overflow: hidden;
+      background: linear-gradient(#050b1e, #0b1a45 55%, #15245a 78%);
+      transition: background 1s;
+    }
+
+    .landing::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ffd9a0;
+      opacity: 0;
+      transition: opacity 0.5s 0.7s;
+      pointer-events: none;
+    }
+
+    .landing.entering::after {
+      opacity: 1;
+    }
+
+    .landing.dawn {
+      background: linear-gradient(#2a1450, #8b3a62 55%, #f08a4b);
+    }
+
+    .landing.dawn .l-star {
+      opacity: 0.1;
+    }
+
+    .l-star {
+      position: absolute;
+      width: var(--s, 2px);
+      height: var(--s, 2px);
+      background: #fff;
+      animation: ltw 3s steps(2) infinite;
+    }
+
+    @keyframes ltw {
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    .l-moon {
+      position: absolute;
+      top: 9%;
+      right: 14%;
+      width: 58px;
+      height: 58px;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      z-index: 2;
+      box-shadow: 0 0 46px 16px rgba(255, 255, 225, 0.3);
+      transition: transform 0.3s;
+      background: radial-gradient(circle at 62% 55%, rgba(0, 0, 0, 0.09) 0 7px, transparent 8px), radial-gradient(circle at 36% 30%, rgba(0, 0, 0, 0.07) 0 5px, transparent 6px), radial-gradient(circle at 35% 35%, #fff 0 35%, #ebe5c8 75%);
+    }
+
+    .l-moon:hover {
+      transform: scale(1.1);
+    }
+
+    .land-canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      height: 720px;
+      transform: translate(-50%, -50%) scale(var(--k, 1));
+      transform-origin: 775px 516px;
+      transition: transform 1.2s cubic-bezier(0.55, 0, 0.9, 0.5);
+    }
+
+    .landing.entering .land-canvas {
+      transform: translate(-50%, -50%) scale(calc(var(--k, 1) * 3.6));
+    }
+
+    .land-canvas>* {
+      position: absolute;
+    }
+
+    .l-ground {
+      left: -1600px;
+      width: 4480px;
+      top: 554px;
+      height: 1400px;
+      background: #0a0d17;
+      border-top: 4px solid #1a2236;
+    }
+
+    /* ground starts exactly at the building base */
+    .l-water {
+      left: -1600px;
+      width: 4480px;
+      top: 492px;
+      height: 62px;
+      background: repeating-linear-gradient(#112556 0 5px, #0b1a40 5px 9px);
+    }
+
+    .l-rail {
+      left: -1600px;
+      width: 4480px;
+      top: 472px;
+      height: 18px;
+      background: linear-gradient(#8e96ab 0 10px, #565e75 10px);
+    }
+
+    .l-rail::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 18px;
+      height: 60px;
+      background: repeating-linear-gradient(90deg, #565e75 0 22px, transparent 22px 230px);
+    }
+
+    .hq-logo {
+      left: 445px;
+      top: 66px;
+      font: 700 54px/1 "Pixelify Sans", monospace;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+    }
+
+    .logo-bird {
+      display: inline-block;
+      width: 30px;
+      height: 24px;
+      margin-left: 4px;
+      vertical-align: top;
+      background: var(--accent);
+      clip-path: polygon(0 70%, 30% 20%, 62% 0, 100% 38%, 70% 100%, 20% 100%);
+    }
+
+    .hq-body {
+      left: 445px;
+      top: 120px;
+      width: 280px;
+      background: #15110e;
+      border: 4px solid #0b0907;
+      box-shadow: 0 0 70px 18px rgba(255, 170, 70, 0.18);
+      padding: 0 8px 8px;
+    }
+
+    .hq-top {
+      height: 62px;
+      border-bottom: 3px solid var(--accent);
+      margin: 0 -8px 8px;
+    }
+
+    .hq-floor {
+      position: relative;
+      height: 112px;
+      margin-bottom: 4px;
+      overflow: hidden;
+      background: linear-gradient(#f9c88a, #e8923f);
+      border: 3px solid #2a2118;
+    }
+
+    .hq-floor::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 86px, #1b1410 86px 89px, transparent 89px 175px, #1b1410 175px 178px, transparent 178px);
+    }
+
+    .sil {
+      position: absolute;
+      bottom: 10px;
+      width: 14px;
+      height: 36px;
+    }
+
+    .sil::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1b1410;
+    }
+
+    .sil::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 13px;
+      right: 0;
+      bottom: 0;
+      border-radius: 5px 5px 0 0;
+      background: #1b1410;
+    }
+
+    .sil.tall {
+      height: 58px;
+    }
+
+    .sil.sit {
+      height: 34px;
+      bottom: 26px;
+    }
+
+    .lap {
+      position: absolute;
+      bottom: 30px;
+      width: 20px;
+      height: 9px;
+      background: #8fc3ff;
+      border: 2px solid #1b1410;
+    }
+
+    .deskbar {
+      left: 6px;
+      right: 6px;
+      bottom: 22px;
+      height: 6px;
+      background: #5a3a22;
+      position: absolute;
+    }
+
+    .pend {
+      position: absolute;
+      top: 0;
+      width: 2px;
+      height: 22px;
+      background: #1b1410;
+    }
+
+    .pend::after {
+      content: "";
+      position: absolute;
+      left: -9px;
+      bottom: -4px;
+      width: 20px;
+      height: 10px;
+      border-radius: 10px 10px 0 0;
+      background: #1b1410;
+    }
+
+    .pend::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      bottom: -10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff3c8;
+      z-index: 1;
+    }
+
+    .wboard {
+      position: absolute;
+      left: 10px;
+      top: 20px;
+      width: 82px;
+      height: 52px;
+      background: #fff;
+      border: 3px solid #1b1410;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      padding: 4px;
+    }
+
+    .wboard u {
+      background: #ff5fa2;
+    }
+
+    .wboard u:nth-child(4n+2) {
+      background: #38d29a;
+    }
+
+    .wboard u:nth-child(4n+3) {
+      background: #ffcf4a;
+    }
+
+    .wboard u:nth-child(4n) {
+      background: #8a6cf0;
+    }
+
+    .point {
+      position: absolute;
+      left: 92px;
+      top: 50px;
+      width: 32px;
+      height: 3px;
+      background: #1b1410;
+      transform: rotate(18deg);
+      transform-origin: right center;
+    }
+
+    .sofa-l {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      width: 86px;
+      height: 34px;
+      background: #e0583a;
+      border: 3px solid #1b1410;
+      border-radius: 10px 10px 4px 4px;
+    }
+
+    .desk-l {
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      width: 68px;
+      height: 30px;
+      background: #8a5a2c;
+      border: 3px solid #1b1410;
+    }
+
+    .mon-l {
+      position: absolute;
+      right: 44px;
+      bottom: 36px;
+      width: 20px;
+      height: 16px;
+      background: #cfd8ff;
+      border: 3px solid #1b1410;
+    }
+
+    .hq-banner {
+      left: 725px;
+      top: 110px;
+      width: 100px;
+      height: 368px;
+      border: 4px solid #1a0f06;
+      overflow: hidden;
+      box-shadow: 0 0 60px 12px rgba(255, 140, 30, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0 10px;
+      background: repeating-conic-gradient(from 0deg at 50% 38%, #ff7a1a 0 9deg, #ffb703 9deg 18deg), #ff7a1a;
+    }
+
+    .b-line {
+      transform: rotate(-8deg);
+      width: 90px;
+      text-align: center;
+      font: 700 15px/1.05 "Pixelify Sans", monospace;
+      color: #fff;
+      -webkit-text-stroke: 1px #111;
+      text-shadow: 2px 2px 0 #111;
+    }
+
+    .b-cat {
+      position: relative;
+      transform: scale(1.25);
+      margin-top: 18px;
+    }
+
+    .b-pa {
+      background: #fff;
+      color: #111;
+      border: 2px solid #111;
+      padding: 3px 6px;
+      text-align: center;
+      transform: rotate(6deg);
+      font: 700 9px/1.1 "Pixelify Sans", monospace;
+    }
+
+    .b-tag {
+      transform: rotate(-5deg);
+      font: 700 30px/1 "Pixelify Sans", monospace;
+      color: #ffe14a;
+      -webkit-text-stroke: 2px #111;
+      text-shadow: 3px 3px 0 #c0392b;
+    }
+
+    .hq-door {
+      left: 725px;
+      top: 478px;
+      width: 100px;
+      height: 76px;
+      background: #ffc979;
+      border: 4px solid #f5a623;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(255, 180, 60, 0.5);
+    }
+
+    .hq-door .dl,
+    .hq-door .dr {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: linear-gradient(135deg, #3a3f4c, #1b1e26);
+      transition: transform 0.7s ease-in;
+    }
+
+    .hq-door .dl {
+      left: 0;
+      border-right: 2px solid #0b0c10;
+    }
+
+    .hq-door .dr {
+      right: 0;
+    }
+
+    .hq-door .dl::after,
+    .hq-door .dr::after {
+      content: "";
+      position: absolute;
+      top: 28px;
+      width: 5px;
+      height: 14px;
+      background: #f5a623;
+    }
+
+    .hq-door .dl::after {
+      right: 6px;
+    }
+
+    .hq-door .dr::after {
+      left: 6px;
+    }
+
+    .landing.entering .dl {
+      transform: translateX(-100%);
+    }
+
+    .landing.entering .dr {
+      transform: translateX(100%);
+    }
+
+    .l-tree {
+      top: 620px;
+      width: 62px;
+      height: 70px;
+      background: radial-gradient(circle at 30% 28%, #2f7a4a 0 14%, transparent 15%), #1d4d2e;
+      border: 4px solid #0b1a10;
+      border-radius: 16px;
+    }
+
+    .l-tree::after {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: 62px;
+      width: 14px;
+      height: 40px;
+      background: #5a3a22;
+    }
+
+    .press-start {
+      left: 480px;
+      top: 580px;
+      width: 320px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #f5a11c;
+      color: #1a1200;
+      border: 5px solid #1a1200;
+      cursor: pointer;
+      font: 700 34px/1 "Pixelify Sans", monospace;
+      box-shadow: 0 0 0 4px #f5a11c, 0 0 36px rgba(245, 161, 28, 0.55);
+      animation: lpulse 1.6s ease-in-out infinite;
+      transition: opacity 0.3s;
+    }
+
+    .press-start:hover {
+      filter: brightness(1.1);
+    }
+
+    .press-start .play {
+      width: 0;
+      height: 0;
+      border-left: 22px solid #1a1200;
+      border-top: 13px solid transparent;
+      border-bottom: 13px solid transparent;
+    }
+
+    @keyframes lpulse {
+      50% {
+        box-shadow: 0 0 0 4px #f5a11c, 0 0 58px rgba(245, 161, 28, 0.9);
+      }
+    }
+
+    .l-hint {
+      left: 450px;
+      top: 662px;
+      width: 380px;
+      margin: 0;
+      text-align: center;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 17px;
+      transition: opacity 0.3s;
+    }
+
+    .landing.entering .press-start,
+    .landing.entering .l-hint {
+      opacity: 0;
+    }
+
+    /* Train behind the building + sky lanterns */
+    .land-canvas,
+    .land-canvas>* {
+      pointer-events: none;
+    }
+
+    .press-start {
+      pointer-events: auto;
+    }
+
+    /* clicks fall through to the lanterns behind */
+    .l-train {
+      left: 0;
+      top: 430px;
+      display: flex;
+      gap: 4px;
+      animation: trainrun 20s linear infinite;
+      filter: drop-shadow(0 0 16px rgba(255, 190, 90, 0.45));
+    }
+
+    .l-train .car {
+      display: flex;
+      gap: 9px;
+      width: 150px;
+      height: 50px;
+      padding: 9px 10px 0;
+      background: #232733;
+      border-bottom: 7px solid #f5a623;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .l-train .car b {
+      flex: 1;
+      height: 22px;
+      background: #ffe2a8;
+      box-shadow: 0 0 8px rgba(255, 200, 100, 0.6);
+    }
+
+    .l-train .car b.pp::after {
+      content: "";
+      display: block;
+      width: 9px;
+      height: 9px;
+      margin: 5px auto 0;
+      border-radius: 50%;
+      background: #2a1a10;
+      box-shadow: 0 9px 0 2px #2a1a10;
+    }
+
+    @keyframes trainrun {
+      0% {
+        transform: translateX(-1100px);
+      }
+
+      80%,
+      100% {
+        transform: translateX(2500px);
+      }
+    }
+
+    /* last 20% = pause between trains */
+    .lantern {
+      position: absolute;
+      bottom: -70px;
+      left: var(--x);
+      width: 24px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      z-index: 0;
+      pointer-events: auto;
+      /* z-index 0 + earlier in the DOM = behind the office */
+      filter: drop-shadow(0 0 10px rgba(255, 200, 110, 0.85));
+      animation: lrise var(--d) linear infinite;
+      animation-delay: var(--delay);
+    }
+
+    .lan-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px;
+      background: linear-gradient(#f08a2a 0%, #ffc760 38%, #ffe7a8 68%, #fff8ea 100%);
+    }
+
+    /* plain glowing panel: no caps, ribs or swinging */
+    @keyframes lrise {
+      0% {
+        transform: translate(0, 0) scale(var(--s));
+        opacity: 0;
+      }
+
+      8% {
+        opacity: 1;
+      }
+
+      92% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(var(--sway), -125vh) scale(var(--s));
+        opacity: 0;
+      }
+    }
+
+    @keyframes lsway {
+      from {
+        transform: rotate(-6deg);
+      }
+
+      to {
+        transform: rotate(6deg);
+      }
+    }
+
+    .lantern.wish .lan-body {
+      animation: lwish 1s ease-out;
+    }
+
+    .lantern.wish::after {
+      content: "✨ make a wish";
+      position: absolute;
+      left: 50%;
+      top: -22px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font: 12px/1 "Pixelify Sans", monospace;
+      color: #ffe9a0;
+      text-shadow: 0 0 6px #ff9a3c;
+      animation: lfadeup 1s ease-out forwards;
+    }
+
+    @keyframes lwish {
+      40% {
+        transform: scale(1.6);
+        filter: brightness(1.6);
+      }
+    }
+
+    @keyframes lfadeup {
+      to {
+        transform: translate(-50%, -18px);
+        opacity: 0;
+      }
+    }
+
+    /* Info panel: hidden scrollbar + pixel-art arrows inside the beige area */
+    .panel {
+      overflow: hidden;
+      max-height: none;
+      padding: 0;
+    }
+
+    .panel-scroll {
+      max-height: min(72vh, 640px);
+      overflow-y: auto;
+      padding: 22px 56px 18px 22px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pan-arrow {
+      position: absolute;
+      right: 6px;
+      width: 44px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      z-index: 3;
+      transition: opacity 0.2s, transform 0.12s;
+    }
+
+    .pan-arrow.up {
+      top: 64px;
+    }
+
+    .pan-arrow.down {
+      bottom: 12px;
+    }
+
+    .pan-arrow:hover:not(:disabled) {
+      transform: scale(1.12);
+    }
+
+    .pan-arrow:disabled {
+      opacity: 0.22;
+      cursor: default;
+    }
+
+    .pan-arrow.hide {
+      display: none;
+    }
+
+    /* Quick view, story rows, zoom, start-here nudge, landing link */
+    .quick {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      overflow-y: auto;
+      padding: 24px 12px;
+      background: rgba(5, 5, 12, 0.9);
+    }
+
+    .quick.is-open {
+      display: block;
+    }
+
+    .quick-card {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 28px 32px;
+      background: #fbf0dc;
+      color: #2a1608;
+      border: 6px solid #111;
+      box-shadow: 8px 8px 0 #000;
+    }
+
+    .quick-card h2 {
+      margin: 4px 0 6px;
+      font: 700 38px/1.1 "Pixelify Sans", monospace;
+    }
+
+    .quick-card h3 {
+      margin: 26px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 3px solid #c27a1a;
+      font: 700 20px "Pixelify Sans", monospace;
+    }
+
+    .quick-card h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .quick-card h4 span {
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #a8541c;
+    }
+
+    .quick-card p,
+    .quick-card ul {
+      color: #6b4a2e;
+      line-height: 1.55;
+    }
+
+    .quick-card ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .quick-card .meta {
+      color: #a8541c;
+      font-size: 13px;
+    }
+
+    .quick-card .copy-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .quick-card .chip,
+    .quick-card .tag {
+      background: #f0dfc0;
+      border-color: #d4b98a;
+      color: #4a2e14;
+    }
+
+    .q-proj {
+      padding: 10px 0;
+      border-bottom: 1px dashed #d4b98a;
+    }
+
+    .q-proj p {
+      margin: 4px 0 6px;
+    }
+
+    .quick-x {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 36px;
+      height: 36px;
+      background: #f0dfc0;
+      color: #2a1608;
+      border: 3px solid #111;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .story {
+      margin: 10px 0;
+    }
+
+    .story dt {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a8541c;
+    }
+
+    .story dd {
+      margin: 2px 0 0;
+      font-size: 14px;
+    }
+
+    .l-quick {
+      left: 450px;
+      top: 700px;
+      width: 380px;
+      padding: 4px;
+      background: none;
+      border: 0;
+      color: #cfd6ea;
+      font-size: 14px;
+      text-decoration: underline;
+      cursor: pointer;
+      pointer-events: auto;
+      text-align: center;
+    }
+
+    .l-quick:hover {
+      color: #fff;
+    }
+
+    .landing.entering .l-quick {
+      opacity: 0;
+    }
+
+    .room.start-here {
+      animation: starthere 1.2s ease-in-out infinite;
+    }
+
+    @keyframes starthere {
+      50% {
+        box-shadow: inset 0 0 0 4px var(--accent), 0 0 22px 4px rgba(245, 161, 28, 0.8);
+      }
+    }
+
+    .room.start-here .room-title::before {
+      content: "start here ▶";
+      position: absolute;
+      right: calc(100% + 8px);
+      top: 0;
+      padding: 2px 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2px solid #111;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .l-train .car b.pp::after {
+      width: 11px;
+      height: 11px;
+      margin: 3px auto 0;
+      box-shadow: 0 10px 0 3px #2a1a10;
+    }
+
+    @media (max-width: 700px) {
+
+      /* phones: let the HUD wrap instead of running off-screen */
+      .hud {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .hud-right {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+
+      .hud-btn {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+    }
+
+    /* Mystery box guide */
+    .logo {
+      left: 276px;
+      top: 36px;
+    }
+
+    .psst {
+      top: 110px;
+    }
+
+    .logo.bump {
+      animation: bump 0.35s ease-out;
+    }
+
+    @keyframes bump {
+      40% {
+        transform: translateY(-16px);
+      }
+    }
+
+    .coin-pop {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      width: 14px;
+      height: 20px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: #ffd166;
+      border: 3px solid #1a1a1a;
+      pointer-events: none;
+      animation: coinpop 0.7s ease-out forwards;
+    }
+
+    @keyframes coinpop {
+      0% {
+        transform: translateY(0) scaleX(1);
+      }
+
+      50% {
+        transform: translateY(-36px) scaleX(0.3);
+      }
+
+      100% {
+        transform: translateY(-16px) scaleX(1);
+        opacity: 0;
+      }
+    }
+
+    /* Personality room */
+    .shelfbar {
+      width: 256px;
+      height: 8px;
+      background: #8a5a2c;
+      border: 2px solid var(--line);
+      box-shadow: 0 3px 0 #4a2a10;
+    }
+
+    .resident.narrow {
+      width: 62px;
+    }
+
+    .resident.narrow .plate {
+      max-width: 62px;
+      padding: 1px 3px;
+    }
+
+    .resident.narrow .plate b {
+      font-size: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+  <script id="content">
+    /**
+     * ╔══════════════════════════════════════════════════════════════╗
+     * ║  EDIT THIS FILE — it is the single source of truth.          ║
+     * ║  Copy, rooms, projects, journey, trophies, facts, hotkeys    ║
+     * ║  and theme colours all live here. main.js only renders it.   ║
+     * ║  Positions (x / y) are % of the scene.                       ║
+     * ║  TODO markers = replace with your real links.                ║
+     * ╚══════════════════════════════════════════════════════════════╝
+     */
+
+    const site = {
+      name: "Tanmay Mittal",
+      shortName: "TM",
+      handle: "tanmay",
+      role: "AI builder · Data Science student",
+      hqName: "TM·HQ",
+      title: "Welcome to Tanmay’s HQ",
+      tagline: "I build AI products that ship.",
+      startLabel: "Press start",
+      startHint: "Come on in, the doors are open.",
+      email: "tanmay.atts@gmail.com",
+      location: "Meerut, UP · India",
+      resumeUrl: "#", // TODO: link your resume PDF
+      guideHint: "Tap the lit-up rooms. Hunt the 6 sparks. Keys 1–7 also work.",
+    };
+
+    /** Colours → CSS variables (see applyTheme in main.js). */
+    const theme = {
+      accent: "#ffb703",
+      accentInk: "#1a1200",
+      skyTop: "#07102c",
+      skyMid: "#0c1b4a",
+      skyHorizon: "#152456",
+      ground: "#07090f",
+      window: "#e29a3a",
+      windowDeep: "#c56a22",
+      building: "#141414",
+    };
+
+    const socials = [
+      { label: "GitHub", href: "https://github.com/tanmay7506" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/tanmay-mittal-2863a6280/" },
+      { label: "Codeforces", href: "https://codeforces.com/profile/crawzyx" },
+      { label: "LeetCode", href: "https://leetcode.com/u/Tanmay813/" },
+      { label: "Instagram", href: "https://www.instagram.com/tanmaymightell/" },
+    ]; // a button only shows when its href is filled in
+
+    /** Panels opened by rooms / hotspots. `kicker` is the small label above the title. */
+    const panels = {
+      about: {
+        kicker: "Mid floor · Lounge",
+        title: "About me",
+        body: "Two degrees, one obsession: turning messy data into products people can use. I study Data Science at IIT Madras and CSE (Data Science) at JSS Noida, and spend the rest of my time at hackathons, shipping AI prototypes, and leading teams.",
+        chips: ["Meerut → Noida → everywhere", "Open to internships & collabs", "Currently: IIT-M exam portal + hackathons", "Fluent: English · Hindi"],
+      },
+      projects: {
+        kicker: "Top floor · Build Studio",
+        title: "Projects",
+        body: "Things I built, broke, and shipped. Tap a card to expand it.",
+      },
+      skills: {
+        kicker: "Mid floor · Skill Lab",
+        title: "Stack & craft",
+        body: "What I reach for when an idea needs to become a working demo.",
+      },
+      journey: {
+        kicker: "The mural",
+        title: "My journey",
+        body: "Education and experience, newest first.",
+      },
+      awards: {
+        kicker: "Hall of Fame",
+        title: "Wins & milestones",
+        body: "The receipts.",
+      },
+      contact: {
+        kicker: "Front door",
+        title: "Say hi",
+        body: "Internship, hackathon team-up, or a terrible pun — the inbox is open.",
+      },
+      mascot: {
+        kicker: "Resident",
+        title: "Pixel the cat",
+        body: "Chief Bug Officer. Sleeps on the keyboard until a build goes green. Purrs at merged PRs.",
+      },
+      chai: {
+        kicker: "Chai break? Always",
+        title: "Tea Tapri",
+        body: "The unofficial meeting room. Grab a cup and bump into a fellow builder.",
+      },
+      coffee: {
+        kicker: "Espresso bar",
+        title: "Coffee corner",
+        body: "Strong, quick, and excellent for debugging at 2 a.m.",
+      },
+      traits: {
+        kicker: "Off-duty",
+        title: "Beyond the Pages",
+        body: "What teammates tend to say, with the receipts.",
+      },
+      now: {
+        kicker: "Sleep pod · Right now",
+        title: "What I’m up to",
+        body: "The current queue, in no particular order.",
+        chips: ["Finishing the IIT-M exam portal", "Grinding Codeforces", "Looking for AI internships", "Hackathons, always"],
+      },
+      guide: {
+        kicker: "Guide",
+        title: "How to explore",
+        body: "Tap rooms to open them. Hover for labels. Tap the moon for sunrise. Collect all 6 sparks for a surprise. Keys 1–7 jump between rooms, Esc closes.",
+      },
+      reward: {
+        kicker: "Achievement unlocked",
+        title: "Every spark found",
+        body: "Curious, thorough, a bit obsessive — exactly who you want on a team. Let’s talk.",
+      },
+    };
+
+    /** `href` and `live` are optional. `highlights` show when a card is expanded. */
+    /** All projects. Add `hidden: true` to keep one in the code but out of the site (board, room, panels, quick view). */
+    const ALL_PROJECTS = [
+      {
+        year: "2026", title: "RADIX Talent Match", role: "Scrum Master · 5-person team",
+        blurb: "AI platform that matches resumes to job descriptions and backs every skill with evidence.",
+        problem: "Resumes and job descriptions rarely line up, and claimed skills come without proof.",
+        built: "An AI matcher that backs each skill with resume evidence and generates a skill-gap roadmap.",
+        result: "Live demo built with a 5-member team at the Agentic AI Coding Challenges Bootcamp.",
+        highlights: [
+          "Skill-gap roadmaps generated per candidate.",
+          "I built the JD analytics module: extracts skills from PDF/Word JDs into a 12-category taxonomy via LLM structured output.",
+          "Led the team through the Agentic AI Coding Challenges Bootcamp.",
+        ],
+        tags: ["React", "FastAPI", "LangChain", "Supabase"],
+        href: "https://github.com/", live: "#", // TODO
+      },
+      {
+        year: "2026", title: "Bionic Bridge", role: "Researcher · 1st place",
+        blurb: "AI analyst that turns para-athlete performance data into coaching insights.",
+        problem: "Para-athlete performance data is hard to turn into actionable coaching insight.",
+        built: "An AI analyst platform designed around researched para-athlete metrics.",
+        result: "1st place at the DTU Synapse.AI Hackathon, prototype pitched in 24 hours.",
+        highlights: ["Won DTU Synapse.AI Hackathon overall.", "Researched para-athlete metrics to shape the model.", "Prototype built and pitched in 24 hours."],
+        tags: ["AI", "Data analysis", "Research"],
+      },
+      {
+        year: "2026", title: "Warehouse Robot RL Env", role: "Meta × Scaler OpenEnv Hackathon",
+        blurb: "A multi-level warehouse where up to 3 LLM agents cooperate to navigate, pick and deliver.",
+        problem: "Testing cooperating LLM agents needs a controllable, scoreable environment.",
+        built: "A multi-level warehouse where up to 3 agents navigate, pick and deliver, with a reward function and graders.",
+        result: "Built for the Meta × Scaler OpenEnv Hackathon.",
+        highlights: ["Custom reward function and task graders.", "Dockerised FastAPI environment."],
+        tags: ["Python", "FastAPI", "Docker", "RL"],
+        href: "https://github.com/", // TODO
+      },
+      {
+        year: "2026", title: "Exam Management Portal", role: "IIT Madras BS project",
+        blurb: "Role-based exam platform with account approval and deactivation rules.",
+        problem: "Running exams safely needs different permissions for different roles.",
+        built: "A role-based portal with account approval and deactivation rules on a 10-table data model.",
+        result: "In progress, with automated tests on the core flows.",
+        highlights: ["10-table relational data model.", "Automated tests for the core flows."],
+        tags: ["Flask", "SQLite", "Bootstrap"],
+      },
+      {
+        year: "Ongoing", title: "ThinkSprout", role: "Founder",
+        hidden: true, // hidden for now: delete this line to show ThinkSprout everywhere again
+        blurb: "An AI learning companion that teaches children to think, not just hands them answers.",
+        problem: "AI tutors often hand children the answer instead of teaching them to think.",
+        built: "A Socratic learning companion using questioning and cognitive scaffolding.",
+        result: "Investor proposal written; concept validated through college-incubator mentorship.",
+        highlights: ["Socratic questioning + cognitive scaffolding.", "Competitive analysis vs Khanmigo and ChatGPT Study Mode.", "Investor proposal; validated through college-incubator mentorship."],
+        tags: ["EdTech", "LLMs", "Product"],
+      },
+    ];
+
+    const projects = ALL_PROJECTS.filter((p) => !p.hidden); // what the site actually shows
+
+    const skills = [
+      { group: "Languages", items: ["Python", "C", "C++", "SQL", "JavaScript", "HTML/CSS"] },
+      { group: "AI & Data", items: ["LLM structured output", "Prompt engineering", "LangChain", "NumPy", "Pandas", "scikit-learn", "Matplotlib"] },
+      { group: "Build", items: ["FastAPI", "Flask", "React", "Supabase", "Docker", "Git"] },
+      { group: "Foundations", items: ["DSA (350+ solved, 150+ on Codeforces)", "DBMS"] },
+      { group: "People", items: ["Scrum", "Public speaking", "Team coordination", "Claude connectors (Workspace, Asana)"] },
+    ];
+
+    /** Timeline for the mural. type: "work" | "edu". */
+    const journey = [
+      { when: "Sep 2026", type: "work", title: "Event Coordinator · JSS STEP", text: "Picked by the CEO to run a 3-hour visit for 80 students; led 5 coordinators." },
+      { when: "Aug 2025 →", type: "edu", title: "B.Tech CSE (Data Science) · JSS Noida", text: "DSA, DBMS, Data Analysis." },
+      { when: "Feb 2026", type: "work", title: "Researcher · DTU Synapse.AI", text: "Bionic Bridge: 1st place in 24 hours." },
+      { when: "May 2025 →", type: "edu", title: "BS Data Science · IIT Madras", text: "Statistics, Python, Machine Learning." },
+      { when: "Apr 2025", type: "edu", title: "Class XII · Dewan Public School", text: "84%." },
+      { when: "Apr 2023", type: "edu", title: "Class X · Dewan Public School", text: "92.8%." },
+    ];
+
+    const awards = [
+      { icon: "🥇", title: "1st place · DTU Synapse.AI Hackathon", detail: "Bionic Bridge, 24 hours, team of 4." },
+      { icon: "🚀", title: "Top 100 of 25,000+ teams", detail: "India Innovates Hackathon shortlist." },
+      { icon: "⌨️", title: "400+ problems solved", detail: "150+ on Codeforces." },
+      { icon: "🎓", title: "JEE Mains qualified", detail: "2025." },
+    ];
+
+    /** Hidden sparks. Collect all for the reward panel. */
+    const facts = [
+      { id: "f1", x: 4, y: 50, title: "Dual degree", text: "Better the grind, better the flavour." },
+      { id: "f2", x: 50, y: 44, title: "24-hour club", text: "Laptop, Music, Coffee are enough to give a working prototype in a single day." },
+      { id: "f3", x: 95, y: 46, title: "Ideator", text: "Connecting dots, building ideas." },
+      { id: "f4", x: 12, y: 86, title: "if available? Coffee : Chai", text: "Black coffee is a valid debugging strategy." },
+      { id: "f5", x: 47, y: 92, title: "Scrum-brained", text: "I run standups even when I’m the only one standing." },
+      { id: "f6", x: 55, y: 59, title: "24-hour brain", text: "Always Processing. Always finding patterns." },
+    ];
+
+    /** Neon sign on the brick wall (one string per line). Tap it to dim the lights. */
+    /** Personality traits: shown as pixel objects in the Personality room and listed (with the proof) in its panel. */
+    const traits = [
+      { id: "curiosity", name: "Curiosity", icon: "🔍", proof: "Teaching myself new stacks: LLM agents, RL environments, FastAPI." },
+      { id: "lead", name: "Team lead", icon: "🚩", proof: "Scrum Master for a 5-person team; led 5 student coordinators." },
+      { id: "grit", name: "Grit", icon: "🥋", proof: "Shipped a working prototype in 24 hours and took 1st place." },
+      { id: "speaking", name: "Public speaking", icon: "🎤", proof: "Pitched the winning prototype; hosted a 3-hour visit for 80 students." },
+      { id: "research", name: "Research inclined", icon: "🔬", proof: "Domain research on para-athlete metrics shaped Bionic Bridge." },
+      { id: "music", name: "Music", icon: "🎷", proof: "Jazz and orchestral on repeat. Tap the turntable in the café." },
+      { id: "easy", name: "Easy to work with", icon: "🧩", proof: "Kept students, teachers and senior admin on the same page." },
+    ];
+
+    /** The chat across the café table. Tap either person to continue it. [speaker, line] — keep lines short (2 lines max). */
+    const chat = [
+      ["me", "So, what are you working on?"], ["guest", "An idea I can’t shake."], ["me", "Tell me more. Chai’s on me."],
+      ["guest", "Can you build it by Friday?"], ["me", "Give me a hackathon and 24 hours."], ["guest", "Deal. One more cutting chai?"],
+    ];
+
+    site.neon = ["Build what", "you love"];
+
+    /**
+     * The single 8-bit character in the About room. Redraw him by editing `rows`:
+     * each letter is a pixel coloured via `palette`, "." is transparent, `px` is the pixel size.
+     * (The CSS .hero box is 56×56 = 14 cols × 4px; change both if you resize the sprite.)
+     */
+    /**
+     * 2D pixel art, drawn from filled rectangles: paint(width, height, pixelSize, [[x, y, w, h, "#color"], ...], extras).
+     * Later rectangles paint over earlier ones. spriteCss() then adds the shading + dark edge ring automatically.
+     */
+    function paint(w, h, px, ops, extra = {}) {
+      const grid = Array.from({ length: h }, () => Array(w).fill(""));
+      ops.forEach(([x, y, rw, rh, col]) => { for (let j = y; j < y + rh; j++) for (let i = x; i < x + rw; i++) if (grid[j] && grid[j][i] !== undefined) grid[j][i] = col; });
+      const palette = {}, letters = {};
+      const rows = grid.map((r) => r.map((c) => {
+        if (!c) return ".";
+        if (!letters[c]) { letters[c] = String.fromCharCode(65 + Object.keys(letters).length); palette[letters[c]] = c; }
+        return letters[c];
+      }).join(""));
+      return { px, rows, palette, ...extra };
+    }
+
+    // The character on the sofa (white outline, controller in hand)
+    const hero = paint(26, 26, 3, [
+      [5, 0, 9, 3, "#2a1a12"], [4, 2, 3, 6, "#2a1a12"],                                   // hair
+      [7, 2, 8, 9, "#f2c9a0"], [12, 5, 1, 2, "#111111"], [15, 7, 1, 2, "#e3a97c"], [12, 9, 3, 1, "#b5654a"], [6, 5, 2, 3, "#e3a97c"], // face, eye, nose, mouth, ear
+      [8, 11, 4, 1, "#e3a97c"],                                                      // neck
+      [3, 12, 11, 7, "#ffb703"], [6, 14, 5, 3, "#ffdc7a"],                                // tee
+      [12, 13, 5, 3, "#ffb703"], [16, 14, 5, 2, "#f2c9a0"],                               // arm
+      [19, 15, 5, 3, "#8a8f9c"], [20, 15, 1, 1, "#333333"], [22, 16, 1, 1, "#ff3b5c"],         // controller
+      [2, 19, 16, 4, "#2b4a9a"], [15, 22, 4, 2, "#2b4a9a"], [14, 24, 7, 2, "#f4f4f4"],         // jeans + sneaker
+    ], { outline: "#ffffff" });
+
+    // Pixel the cat (white outline)
+    const cat = paint(30, 24, 2, [
+      [0, 6, 2, 9, "#e8963a"], [0, 8, 2, 1, "#b8661e"], [0, 11, 2, 1, "#b8661e"], [1, 14, 4, 3, "#e8963a"],      // tail
+      [3, 13, 16, 9, "#e8963a"], [4, 11, 13, 3, "#e8963a"],                                          // body
+      [6, 11, 2, 4, "#b8661e"], [10, 11, 2, 5, "#b8661e"], [14, 11, 2, 4, "#b8661e"],                      // back stripes
+      [9, 18, 9, 4, "#f6c98a"], [14, 19, 4, 5, "#f6c98a"], [13, 22, 6, 2, "#ffffff"], [4, 22, 6, 2, "#ffffff"], // belly, legs, paws
+      [14, 0, 3, 3, "#e8963a"], [15, 1, 1, 2, "#ff9bb0"], [23, 0, 3, 3, "#e8963a"], [24, 1, 1, 2, "#ff9bb0"],   // ears
+      [14, 3, 12, 10, "#e8963a"], [13, 5, 14, 6, "#e8963a"],                                         // head
+      [18, 3, 1, 2, "#b8661e"], [20, 3, 1, 3, "#b8661e"], [22, 3, 1, 2, "#b8661e"], [19, 9, 7, 3, "#f6c98a"],   // forehead stripes, muzzle
+      [17, 6, 2, 2, "#1a1a1a"], [22, 6, 2, 2, "#1a1a1a"], [17, 6, 1, 1, "#ffffff"], [22, 6, 1, 1, "#ffffff"],   // eyes + shine
+      [20, 9, 2, 1, "#ff7aa8"], [26, 9, 3, 1, "#ffffff"], [26, 11, 3, 1, "#ffffff"],                       // nose, whiskers
+    ], { outline: "#ffffff" });
+
+    // Papers + yellow, blue and red folders
+    const files = paint(24, 16, 2, [
+      [3, 0, 16, 5, "#f4f4f4"], [5, 1, 10, 1, "#c9ccd2"], [5, 3, 7, 1, "#c9ccd2"],
+      [1, 3, 22, 12, "#f2c14e"], [1, 2, 8, 2, "#e0a82e"],
+      [0, 6, 24, 9, "#4a90d9"], [0, 5, 7, 2, "#2f6fb5"], [3, 9, 8, 2, "#ffffff"], [4, 10, 5, 1, "#9aa7b8"],
+      [1, 13, 22, 3, "#d9534f"],
+    ]);
+
+    // Retro-modern monitor (3/4 view): light blue-grey bezel, green screen with a shine, slim stand. flip:true mirrors it.
+    const pcSide = (() => {
+      const ops = [[1, 7, 3, 11, "#6c82a0"], [1, 7, 1, 11, "#4b5c78"]];            // visible side of the casing
+      for (let c = 0; c < 18; c++) {
+        const up = Math.floor(c / 6);                                               // right edge sits a little higher (perspective)
+        ops.push([4 + c, 5 - up, 1, 13, "#a9bccc"]);                                // bezel
+        if (c > 0 && c < 17) ops.push([4 + c, 7 - up, 1, 9, "#5be05b"]);            // green screen
+      }
+      ops.push([5, 7, 3, 1, "#b8ffa8"], [5, 8, 1, 2, "#b8ffa8"], [19, 11, 1, 2, "#2f9a3a"],   // shine + shade
+        [10, 17, 4, 4, "#8a9bb0"], [6, 21, 12, 2, "#a0b0c4"], [8, 23, 8, 1, "#5f7391"]); // neck, base
+      return paint(22, 24, 2, ops, { edge: "#33425e" });
+    })();
+
+    // Two monitors showing code
+    const duo = paint(40, 16, 2, [
+      [0, 0, 18, 12, "#1b1b22"], [1, 1, 16, 9, "#0c1a14"], [2, 2, 8, 1, "#38ff9a"], [2, 4, 12, 1, "#e8e8e8"], [2, 6, 6, 1, "#38ff9a"], [4, 8, 9, 1, "#ffcf6a"], [7, 12, 4, 2, "#2a2d3a"], [5, 14, 8, 2, "#2a2d3a"],
+      [22, 0, 18, 12, "#1b1b22"], [23, 1, 16, 9, "#0c1a14"], [24, 2, 5, 1, "#7aa2ff"], [24, 4, 10, 1, "#38ff9a"], [24, 6, 12, 1, "#e8e8e8"], [24, 8, 6, 1, "#ff7aa8"], [29, 12, 4, 2, "#2a2d3a"], [27, 14, 8, 2, "#2a2d3a"],
+    ]);
+
+    /** More 8-bit sprites (same format as `hero`). Add one here, then reference it from a room prop with sprite:"name". */
+    // Silver MacBook: menu-bar notch, window with traffic lights
+    const macbook = paint(26, 15, 2, [
+      [3, 0, 20, 11, "#1a1a1f"], [4, 1, 18, 9, "#9dccff"], [4, 6, 18, 4, "#4f86d8"], [4, 8, 18, 2, "#7a5cff"], [18, 2, 3, 3, "#ffd166"],
+      [6, 2, 8, 5, "#ffffff"], [6, 2, 8, 1, "#e6ebf2"], [7, 2, 1, 1, "#ff5f57"], [9, 2, 1, 1, "#ffbd2e"], [11, 2, 1, 1, "#28c940"], [7, 4, 5, 1, "#9aa7b8"],
+      [11, 1, 4, 1, "#1a1a1f"],
+      [0, 11, 26, 3, "#d5d8dd"], [2, 11, 22, 1, "#9ea3ab"], [10, 11, 6, 1, "#aeb2b9"], [1, 14, 24, 1, "#b4b8bf"],
+    ]);
+
+    // Latest iMac: thin white bezel, colour chin, slim stand
+    const imac = paint(26, 22, 2, [
+      [1, 0, 24, 16, "#f2f4f7"], [2, 1, 22, 13, "#bfe0ff"], [2, 7, 22, 7, "#6aa5f0"], [2, 11, 22, 3, "#8a6cf0"], [17, 3, 3, 3, "#ffd166"],
+      [4, 3, 9, 6, "#ffffff"], [4, 3, 9, 1, "#e6ebf2"], [5, 3, 1, 1, "#ff5f57"], [7, 3, 1, 1, "#ffbd2e"], [9, 3, 1, 1, "#28c940"], [5, 5, 5, 1, "#9aa7b8"], [5, 7, 3, 1, "#9aa7b8"],
+      [1, 14, 24, 3, "#7aa7e0"], [11, 17, 4, 3, "#c9ced6"], [7, 20, 12, 2, "#d6dae0"],
+    ]);
+
+    // Espresso machine (gauge, buttons, steam wand, cup)
+    const espresso = paint(18, 16, 2, [
+      [0, 0, 18, 3, "#3a3f4a"], [1, 3, 16, 10, "#c9ced6"], [1, 3, 16, 1, "#e6eaef"],
+      [3, 5, 3, 3, "#ffffff"], [4, 6, 1, 1, "#d9534f"], [12, 5, 1, 1, "#38ff9a"], [14, 5, 1, 1, "#ffb703"],
+      [5, 8, 8, 3, "#8a8f99"], [7, 11, 4, 2, "#2a2d34"], [15, 8, 1, 5, "#8a8f99"],
+      [6, 13, 6, 3, "#ffffff"], [7, 13, 4, 1, "#6b3a1e"], [0, 15, 18, 1, "#2a2d34"],
+    ]);
+
+    // Table lamp (warm shade; glows when on)
+    const lamp = paint(10, 16, 2, [
+      [2, 0, 6, 2, "#ffd9a0"], [1, 2, 8, 3, "#ffd9a0"], [0, 5, 10, 2, "#f0b870"],
+      [4, 7, 2, 6, "#7a5a3a"], [2, 13, 6, 2, "#5a3a22"],
+    ]);
+
+    // Mannequin in a taekwondo uniform (dobok): white jacket, black collar + belt
+    const dobok = paint(16, 28, 2, [
+      [6, 0, 4, 4, "#d9c3a5"], [7, 4, 2, 1, "#c4ad8f"],
+      [3, 5, 10, 9, "#f4f4f4"], [6, 5, 1, 4, "#1a1a1a"], [9, 5, 1, 4, "#1a1a1a"],
+      [1, 6, 2, 8, "#f4f4f4"], [13, 6, 2, 8, "#f4f4f4"], [1, 14, 2, 1, "#d9c3a5"], [13, 14, 2, 1, "#d9c3a5"],
+      [3, 13, 10, 2, "#1a1a1a"], [7, 15, 2, 2, "#1a1a1a"],
+      [4, 15, 8, 10, "#f4f4f4"], [8, 18, 1, 7, "#cfcfcf"],
+      [7, 24, 2, 2, "#6b6358"], [3, 26, 10, 2, "#6b6358"],
+    ]);
+
+    // Mannequin in an NCC ceremonial dress: khaki, green beret, lanyard sash, white belt, medals
+    const ncc = paint(16, 28, 2, [
+      [5, 0, 6, 2, "#2f4a2f"], [6, 2, 4, 3, "#d9c3a5"], [7, 5, 2, 1, "#c4ad8f"],
+      [3, 6, 10, 8, "#b8a46a"], [3, 6, 2, 1, "#8a6a1a"], [11, 6, 2, 1, "#8a6a1a"],
+      [4, 7, 2, 1, "#d9534f"], [5, 8, 2, 1, "#2b6cb0"], [6, 9, 2, 1, "#d9534f"], [7, 10, 2, 1, "#2b6cb0"], [8, 11, 2, 1, "#d9534f"],
+      [10, 8, 1, 1, "#ffd166"], [11, 8, 1, 1, "#d9534f"], [10, 10, 1, 1, "#ffd166"],
+      [1, 7, 2, 7, "#b8a46a"], [13, 7, 2, 7, "#b8a46a"], [1, 14, 2, 1, "#d9c3a5"], [13, 14, 2, 1, "#d9c3a5"],
+      [3, 13, 10, 2, "#f4f4f4"], [7, 13, 2, 2, "#ffd166"],
+      [4, 15, 8, 10, "#a8945a"], [7, 15, 2, 10, "#8a7640"],
+      [7, 24, 2, 2, "#6b6358"], [3, 26, 10, 2, "#6b6358"],
+    ]);
+
+    // Seated person in profile, facing right, on a wooden chair (flip:true to face left). Used for the café conversation.
+    function sitter(shirt, hair, skin, shade, extra = []) {
+      return paint(16, 22, 2, [
+        [0, 7, 2, 12, "#8a5a2c"], [0, 17, 10, 2, "#8a5a2c"], [0, 19, 1, 3, "#6b4220"], [9, 19, 1, 3, "#6b4220"],                       // chair
+        [4, 0, 7, 3, hair], [3, 2, 2, 4, hair], [5, 2, 6, 6, skin], [9, 4, 1, 2, "#111111"], [11, 5, 1, 1, shade], [9, 7, 2, 1, "#b5654a"], [6, 8, 2, 1, shade], // head
+        ...extra,
+        [3, 9, 7, 6, shirt], [8, 10, 6, 2, shirt], [13, 10, 2, 2, skin],                                                          // torso + arm toward the table
+        [4, 15, 9, 2, "#2b4a9a"], [11, 17, 2, 4, "#2b4a9a"], [11, 21, 4, 1, "#f4f4f4"],                                           // legs + shoe
+      ]);
+    }
+    const talkMe = sitter("#ffb703", "#2a1a12", "#f2c9a0", "#e3a97c");
+    const talkGuest = sitter("#38b2ac", "#6b3a1e", "#e3b48a", "#c9946a", [[2, 3, 2, 7, "#6b3a1e"]]);
+
+    // Pixel-art navigation triangles for the info panels
+    const arrowUp = paint(9, 5, 3, [[4, 0, 1, 1, "#f5a11c"], [3, 1, 3, 1, "#f5a11c"], [2, 2, 5, 1, "#f5a11c"], [1, 3, 7, 1, "#f5a11c"], [0, 4, 9, 1, "#f5a11c"]]);
+    const arrowDown = paint(9, 5, 3, [[0, 0, 9, 1, "#f5a11c"], [1, 1, 7, 1, "#f5a11c"], [2, 2, 5, 1, "#f5a11c"], [3, 3, 3, 1, "#f5a11c"], [4, 4, 1, 1, "#f5a11c"]]);
+
+    // Mystery box: golden block with a "?" (the guide). Tap it: it bumps and pops a coin.
+    const mystery = paint(14, 14, 4, [
+      [0, 0, 14, 14, "#f5a623"], [1, 1, 12, 1, "#ffd36e"], [1, 1, 1, 12, "#ffd36e"], [1, 12, 12, 1, "#c07a10"], [12, 1, 1, 12, "#c07a10"],
+      [2, 2, 1, 1, "#7a4a08"], [11, 2, 1, 1, "#7a4a08"], [2, 11, 1, 1, "#7a4a08"], [11, 11, 1, 1, "#7a4a08"],
+      [7, 4, 3, 1, "#7a3b00"], [6, 5, 1, 1, "#7a3b00"], [10, 5, 1, 1, "#7a3b00"], [10, 6, 1, 1, "#7a3b00"], [8, 7, 2, 1, "#7a3b00"], [8, 8, 1, 1, "#7a3b00"], [8, 10, 1, 1, "#7a3b00"],
+      [6, 3, 3, 1, "#fff3c8"], [5, 4, 1, 1, "#fff3c8"], [9, 4, 1, 1, "#fff3c8"], [9, 5, 1, 1, "#fff3c8"], [7, 6, 2, 1, "#fff3c8"], [7, 7, 1, 1, "#fff3c8"], [7, 9, 1, 1, "#fff3c8"],
+    ]);
+
+    // --- Trait objects (Personality room) ---
+    const tCuriosity = paint(12, 12, 3, [[2, 0, 6, 8, "#d9a441"], [1, 1, 8, 6, "#d9a441"], [3, 1, 4, 6, "#bfe0ff"], [2, 2, 6, 4, "#bfe0ff"], [3, 2, 1, 1, "#ffffff"], [3, 3, 1, 1, "#ffffff"], [8, 7, 1, 1, "#d9a441"], [9, 8, 1, 1, "#6b3a1e"], [10, 9, 2, 3, "#6b3a1e"]]);
+    const tLead = paint(12, 12, 3, [[2, 0, 1, 12, "#6b3a1e"], [3, 1, 7, 3, "#e8512a"], [3, 4, 5, 1, "#e8512a"], [3, 5, 3, 1, "#e8512a"], [5, 2, 1, 1, "#f2e6c8"], [1, 10, 5, 2, "#a8602e"], [0, 11, 7, 1, "#8a4a22"]]);
+    const tGrit = paint(12, 12, 3, [[0, 4, 12, 3, "#1a1a1a"], [1, 5, 2, 1, "#f2b441"], [9, 5, 2, 1, "#f2b441"], [5, 3, 3, 5, "#2b2b2b"], [4, 8, 2, 3, "#1a1a1a"], [7, 8, 2, 3, "#1a1a1a"], [4, 10, 2, 1, "#f2b441"], [7, 10, 2, 1, "#f2b441"]]);
+    const tMic = paint(12, 12, 3, [[3, 0, 6, 6, "#9aa0a8"], [4, 1, 4, 4, "#6b7078"], [5, 2, 1, 1, "#c9ced6"], [7, 3, 1, 1, "#c9ced6"], [5, 4, 1, 1, "#c9ced6"], [4, 6, 4, 1, "#e8512a"], [5, 7, 2, 3, "#2b2118"], [3, 10, 6, 1, "#6b7078"], [2, 11, 8, 1, "#2b2118"]]);
+    const tResearch = paint(12, 12, 3, [[7, 0, 3, 2, "#2b2118"], [6, 2, 3, 2, "#c9ced6"], [5, 4, 3, 2, "#c9ced6"], [4, 6, 3, 2, "#c9ced6"], [4, 8, 2, 1, "#2b2118"], [9, 3, 2, 6, "#9aa0a8"], [8, 9, 3, 1, "#9aa0a8"], [3, 9, 4, 1, "#bfe0ff"], [10, 5, 2, 2, "#e8512a"], [1, 10, 10, 2, "#2b2118"]]);
+    const tMusic = paint(12, 12, 3, [[8, 0, 3, 1, "#d9a441"], [8, 1, 2, 8, "#d9a441"], [4, 8, 6, 2, "#d9a441"], [3, 6, 2, 3, "#d9a441"], [2, 5, 4, 1, "#f2c15a"], [9, 3, 1, 1, "#2b2118"], [9, 5, 1, 1, "#2b2118"], [9, 7, 1, 1, "#2b2118"], [10, 0, 2, 1, "#2b2118"], [0, 1, 1, 4, "#2b2118"], [1, 1, 3, 1, "#2b2118"], [0, 4, 2, 1, "#2b2118"]]);
+    const tEasy = paint(12, 12, 3, [[0, 3, 6, 6, "#38b2ac"], [6, 5, 2, 2, "#38b2ac"], [7, 3, 5, 6, "#ffb703"], [8, 1, 2, 2, "#ffb703"]]);
+
+    /** Sprite registry: add a paint(...) sprite above, list it here, then use sprite:"name" in a room prop. */
+    const sprites = { hero, cat, macbook, imac, files, pcSide, duo, espresso, lamp, dobok, ncc, talkMe, talkGuest, tCuriosity, tLead, tGrit, tMic, tResearch, tMusic, tEasy };
+
+    /**
+     * THE OFFICE. Coordinates are px inside a 1286 × 810 stage (auto-scaled to fit the screen).
+     *  room:    { name, panel, x, y, w, h, bg, props[], people[] }  (props / people x,y are relative to the room)
+     *  props:   { t: "plant|sofa|desk|shelf|lamp|pod|trophy|cat|mug|rug", x, y, panel?|action?, label? }
+     *  people:  { name, role, x, y, panel? | project: <index in projects> , bubble? }  → the nameplate is the click target
+     */
+    const rooms = [
+      {
+        name: "च-high", panel: "contact", x: 18, y: 175, w: 230, h: 265,
+        bg: "repeating-conic-gradient(#f3dfc0 0 25%, #ecd2a8 0 50%) 0 0/36px 36px",
+        // Coffee bar on the top wall (turntable, espresso = coffee only, juicer, chai mug = chai only, record sleeve),
+        // and a café table where you and a guest sit across from each other, talking.
+        props: [{ t: "bar", x: 4, y: 64 },
+        { t: "turntable", x: 6, y: 24, action: "vinyl", label: "Turntable: tap to play / stop", text: '<b class="record"></b><b class="arm"></b>' },
+        { t: "sprite", sprite: "espresso", x: 84, y: 36, action: "espresso", label: "Espresso machine: brew a coffee" },
+        { t: "mug", x: 142, y: 46, action: "brew", label: "Chai mug: brew a chai" },
+        { t: "sleeve", x: 182, y: 44, action: "nexttrack", label: "Record sleeve: next track" },
+        { t: "desk", x: 55, y: 172 }, { t: "sprite lamp-sprite on", sprite: "lamp", x: 62, y: 146, action: "lamp", label: "Table lamp: tap to switch" },
+        { t: "sprite", sprite: "talkMe", x: 22, y: 170, action: "talk", label: "Tanmay: tap to keep talking" },
+        { t: "sprite", sprite: "talkGuest", x: 178, y: 170, action: "talk", label: "Guest: tap to keep talking", flip: true },
+        { t: "tbubble tb-me on", x: 4, y: 116, text: chat[0][1] }, { t: "tbubble tb-guest", x: 116, y: 116 },
+        { t: "plant", x: 4, y: 218 }],
+        people: [{ name: "Say hi", role: "Contact", x: 55, y: 222, panel: "contact" }]
+      },
+      {
+        name: "About me", panel: "about", x: 262, y: 172, w: 436, h: 262,
+        bg: "linear-gradient(90deg,#7a4a2a 0 100%)",
+        props: [{ t: "window night", x: 200, y: 34, action: "window", label: "Window: tap to switch day / night" },
+        { t: "frame f-sun", x: 24, y: 40, action: "quote", label: "Framed art: tap for a maxim" },
+        { t: "rug", x: -10, y: 150 }, { t: "sofa", x: 46, y: 176 },
+        { t: "hero", sprite: "hero", x: 57, y: 135, panel: "about", label: "Tanmay (tap me)" },
+        { t: "cabinet", x: 296, y: 176 }, { t: "tv", x: 300, y: 116, action: "tv", label: "TV: tap to play a game" },
+        { t: "console", x: 306, y: 208, action: "console", label: "Game console: tap to play" }],
+        people: [{ name: "Tanmay", role: "Student · Builder", x: 28, y: 98, panel: "about" }]
+      },
+      // Projects: tables hug the walls (3 top, 1 left, 1 right), each with a different 8-bit system.
+      {
+        name: "Projects", panel: "projects", count: "projects", x: 712, y: 172, w: 556, h: 262,
+        bg: "repeating-linear-gradient(90deg,#fbf0dc 0 22px,#f4e3c4 22px 44px)",
+        props: [{ t: "desk", x: 90, y: 76 }, { t: "desk", x: 214, y: 76 }, { t: "desk", x: 338, y: 76 },
+        { t: "desk v", x: 6, y: 128 }, { t: "desk v", x: 496, y: 128 },
+        { t: "frame f-text", text: "stay curious", x: 10, y: 10, action: "quote", label: "Frame: tap for a maxim" },
+        { t: "frame f-diamond", x: 484, y: 10, action: "quote", label: "Frame: tap for a maxim" },
+        { t: "beanbag", x: 222, y: 186, action: "squish", label: "Brainstorm beanbag: tap to squish" },
+        { t: "plant", x: 180, y: 200 },
+        { t: "sprite", sprite: "imac", x: 124, y: 38, project: 2, label: "Warehouse Robot RL: new iMac" },
+        { t: "sprite", sprite: "files", x: 250, y: 50, project: 1, label: "Bionic Bridge: research files" },
+        { t: "sprite", sprite: "macbook", x: 372, y: 52, project: 4, label: "ThinkSprout: MacBook", altLabel: "MacBook: open my projects" },
+        { t: "sprite", sprite: "pcSide", x: 7, y: 150, project: 0, label: "RADIX: PC" },
+        { t: "sprite", sprite: "pcSide", x: 497, y: 150, project: 3, label: "Exam Portal: PC", flip: true }],
+        people: [{ name: "Warehouse RL", role: "Multi-agent RL env", x: 90, y: 132, project: 2 },
+        { name: "Bionic Bridge", role: "1st place hackathon", x: 214, y: 132, project: 1 },
+        { name: "Coming Soon...", role: "Work in progress", x: 338, y: 132, project: 1 },
+        { name: "ThinkSprout", role: "AI for young minds", x: 338, y: 132, project: 4 },
+        { name: "Exam Portal", role: "Flask · SQLite", x: 370, y: 190, project: 3 },
+        { name: "RADIX", role: "Talent matching AI", x: 58, y: 190, project: 0 }]
+      },
+      // Journey: archive cabinet (one drawer per chapter), idea bulb, headphones (= sound), Pixel the cat.
+      {
+        name: "Journey", panel: "journey", x: 18, y: 500, w: 226, h: 250,
+        bg: "#8a5a36",
+        // Journey: treasure-style map with red pins (one per chapter), emerald carpet (5/6 wide, 1/5 tall) with Pixel the cat.
+        props: [{ t: "carpet", x: 15, y: 194 },
+        { t: "jmap", x: 11, y: 36, text: '<svg viewBox="0 0 188 116" width="188" height="116"><path d="M20 92 C30 68 42 72 54 60 S84 100 96 86 S122 34 134 44 S156 90 166 76" fill="none" stroke="#7a4a22" stroke-width="2" stroke-dasharray="5 4"/><text x="150" y="14" font-size="9" fill="#7a4a22" font-family="Pixelify Sans, monospace">N ↑</text><text x="8" y="110" font-size="8" fill="#9a6a3a" font-family="Pixelify Sans, monospace">my journey</text></svg>' },
+        { t: "pin", x: 27, y: 113, panel: "journey", label: "Meerut · school, 2023–25" },
+        { t: "pin", x: 61, y: 81, panel: "journey", label: "Noida · JSS B.Tech, 2025 →" },
+        { t: "pin", x: 103, y: 107, panel: "journey", label: "Chennai (online) · IIT Madras BS, 2025 →" },
+        { t: "pin", x: 141, y: 65, panel: "journey", label: "New Delhi · DTU Synapse.AI, 1st place, 2026" },
+        { t: "pin", x: 173, y: 97, panel: "journey", label: "Noida · PRAYASHALA event, 2026" },
+        { t: "catshadow", x: 118, y: 218 },
+        { t: "sprite cat-sit", sprite: "cat", x: 124, y: 176, panel: "mascot", label: "Pixel the cat" }],
+        people: [{ name: "Pixel", role: "Chief Bug Officer", x: 4, y: 196, panel: "mascot" }]
+      },
+      // Skill Lab: wall charts + bookshelf across the top half; whiteboard, dual-monitor desk and server rack below.
+      {
+        name: "Skill Lab", panel: "skills", count: "skills", x: 258, y: 500, w: 386, h: 250,
+        bg: "repeating-conic-gradient(#e6eef0 0 25%, #d4e0e4 0 50%) 0 0/30px 30px",
+        props: [{ t: "chart", x: 6, y: 36, panel: "skills", label: "Histogram: skill distribution", text: '<svg viewBox="0 0 82 62" width="82" height="62" shape-rendering="crispEdges"><path d="M6 4V54H78" fill="none" stroke="#3a2a1c" stroke-width="2"/><g stroke="#1d5f55" stroke-width="1"><rect x="9" y="38" width="9" height="16" fill="#2f9a8a"/><rect x="18" y="26" width="9" height="28" fill="#2f9a8a"/><rect x="27" y="14" width="9" height="40" fill="#2f9a8a"/><rect x="36" y="8" width="9" height="46" fill="#e8963a" stroke="#8a4a10"/><rect x="45" y="18" width="9" height="36" fill="#2f9a8a"/><rect x="54" y="30" width="9" height="24" fill="#2f9a8a"/><rect x="63" y="42" width="9" height="12" fill="#2f9a8a"/></g></svg>' },
+        { t: "bookshelf", x: 104, y: 34, panel: "skills", label: "Bookshelf: always learning" },
+        { t: "chart", x: 282, y: 36, panel: "skills", label: "Line chart: growth over time", text: '<svg viewBox="0 0 82 62" width="82" height="62" shape-rendering="crispEdges"><path d="M6 14H78M6 28H78M6 42H78" stroke="#e3d2ad" stroke-width="1"/><path d="M6 4V54H78" fill="none" stroke="#3a2a1c" stroke-width="2"/><polyline points="10,46 22,40 34,44 46,28 58,32 70,16 76,10" fill="none" stroke="#d9534f" stroke-width="2"/><polyline points="10,50 22,48 34,46 46,40 58,38 70,30 76,26" fill="none" stroke="#2b6cb0" stroke-width="2"/><g fill="#d9534f"><rect x="9" y="45" width="3" height="3"/><rect x="21" y="39" width="3" height="3"/><rect x="33" y="43" width="3" height="3"/><rect x="45" y="27" width="3" height="3"/><rect x="57" y="31" width="3" height="3"/><rect x="69" y="15" width="3" height="3"/></g></svg>' },
+        { t: "whiteboard", x: 8, y: 128, panel: "skills", label: "System-design whiteboard" },
+        { t: "desk", x: 112, y: 150 }, { t: "sprite", sprite: "duo", x: 132, y: 124, panel: "skills", label: "Dual monitors: my stack" },
+        { t: "rack", x: 340, y: 110, action: "rack", label: "Server rack: tap for uptime" }],
+        people: [{ name: "Python & Data", role: "NumPy · Pandas", x: 0, y: 204, panel: "skills" },
+        { name: "AI / LLMs", role: "LangChain · LLMs", x: 114, y: 204, panel: "skills" },
+        { name: "Web & APIs", role: "React · FastAPI", x: 228, y: 204, panel: "skills" }]
+      },
+      // Wins: medal shelf (top wall), framed certificates, taekwondo + NCC mannequins on the floor.
+      {
+        name: "Hall of Fame", panel: "awards", x: 658, y: 500, w: 320, h: 250,
+        bg: "repeating-linear-gradient(0deg,#fff8e8 0 20px,#f6e8c6 20px 40px)",
+        props: [{ t: "medals", x: 16, y: 34, panel: "awards", label: "Medal shelf", text: '<i class="shelf-board"></i><b class="medal m1"></b><b class="medal m2"></b><b class="medal m3"></b><b class="medal m1"></b><b class="medal m2"></b><b class="medal m3"></b>' },
+        { t: "cert", x: 24, y: 84, panel: "awards", label: "Framed certificate" }, { t: "cert", x: 92, y: 84, panel: "awards", label: "Framed certificate" },
+        { t: "cert", x: 160, y: 84, panel: "awards", label: "Framed certificate" }, { t: "cert", x: 228, y: 84, panel: "awards", label: "Framed certificate" },
+        { t: "sprite", sprite: "dobok", x: 38, y: 176, msg: "Taekwondo uniform (dobok)", label: "Mannequin: taekwondo dress" },
+        { t: "sprite", sprite: "ncc", x: 243, y: 176, msg: "NCC ceremonial dress", label: "Mannequin: NCC ceremonial dress" }],
+        people: [{ name: "1st · DTU Synapse.AI", role: "Bionic Bridge", x: 96, y: 146, panel: "awards" },
+        { name: "Top 100 / 25,000+", role: "India Innovates", x: 96, y: 196, panel: "awards" }]
+      },
+      // Personality: 7 traits as pixel objects on two shelves (second row centred). Tap one for the proof; tap the title for the full list.
+      {
+        name: "Beyond the pages", panel: "traits", x: 992, y: 500, w: 276, h: 250,
+        bg: "repeating-conic-gradient(#f3dfc0 0 25%, #ecd2a8 0 50%) 0 0/36px 36px",
+        props: [{ t: "shelfbar", x: 6, y: 96 },
+        { t: "shelfbar", x: 6, y: 188 },
+        { t: "sprite", sprite: "tCuriosity", x: 19, y: 63, trait: "curiosity", label: "Curiosity" },
+        { t: "sprite", sprite: "tLead", x: 81, y: 63, trait: "lead", label: "Team lead" },
+        { t: "sprite", sprite: "tGrit", x: 143, y: 63, trait: "grit", label: "Grit" },
+        { t: "sprite", sprite: "tMusic", x: 205, y: 63, trait: "music", label: "Music" },
+        { t: "sprite", sprite: "tResearch", x: 54, y: 155, trait: "research", label: "Research inclined" },
+        { t: "sprite", sprite: "tMic", x: 116, y: 155, trait: "speaking", label: "Public speaking" },
+        { t: "sprite", sprite: "tEasy", x: 178, y: 155, trait: "easy", label: "Easy to work with" }],
+        people: [{ name: "Curiosity", narrow: true, x: 6, y: 108, trait: "curiosity" },
+        { name: "Team lead", narrow: true, x: 68, y: 108, trait: "lead" },
+        { name: "Grit", narrow: true, x: 130, y: 108, trait: "grit" },
+        { name: "Music", narrow: true, x: 192, y: 108, trait: "music" },
+        { name: "Research inclined", narrow: true, x: 41, y: 200, trait: "research" },
+        { name: "Public speaking", narrow: true, x: 103, y: 200, trait: "speaking" },
+        { name: "People's person", narrow: true, x: 165, y: 200, trait: "easy" }]
+      },
+    ];
+
+    /** Number keys → panels. */
+    const hotkeys = { 1: "projects", 2: "skills", 3: "journey", 4: "awards", 5: "contact", 6: "about", 7: "traits" };
+
+    /** Random lines when you tap a teammate’s laptop. */
+    /**
+     * Turntable playlist. `src` = URL or data: URI of an audio file YOU have the rights to play.
+     * Leave `src` empty and a synthesized placeholder tune plays (pad chords + lead notes, in Hz).
+     */
+    const tracks = [
+      {
+        title: "Wind-down jazz", artist: "Tanmay’s HQ band", src: "",
+        bpm: 84, chords: [[110, 130.8, 164.8, 196], [146.8, 185, 220, 261.6], [98, 123.5, 146.8, 185], [130.8, 164.8, 196, 246.9]],
+        lead: [784, 0, 880, 988, 880, 0, 784, 659, 698, 0, 784, 0, 659, 587, 0, 0]
+      },
+      {
+        title: "Late-night beats", artist: "HQ house band", src: "", // To play a real recording you have rights to: set title, artist and src (URL or data: URI)
+        bpm: 66, chords: [[130.8, 164.8, 196, 246.9], [110, 130.8, 164.8, 196], [146.8, 174.6, 220, 261.6], [98, 123.5, 146.8, 174.6]],
+        lead: [659, 0, 784, 0, 880, 784, 0, 659, 587, 0, 659, 0, 523, 0, 0, 0]
+      },
+
+    ];
+
+    /**
+     * The brew-your-own menu (Chai o’clock panel). Add a drink = add an entry here.
+     * color = what fills the cup · addins = [name, emoji] chips you can toggle.
+     */
+    const drinks = {
+      chai: { heading: "Brew your cutting chai", icon: "🍵", label: "Cutting chai", color: "#c98a52", addins: [["adrak", "🫚"], ["elaichi", "🌿"], ["masala", "✨"], ["extra kadak", "💪"], ["extra sugar", "🍬"]] },
+      coffee: { heading: "Pull your own coffee", icon: "☕", label: "Filter coffee", color: "#5a3018", addins: [["extra shot", "⚡"], ["cinnamon", "🪵"], ["caramel", "🍮"], ["oat milk", "🌾"], ["no sugar", "🚫"]] },
+    };
+
+    /** Maxims shown when you tap a frame or the idea bulb. */
+    const quotes = [
+      "Stay curious.", "Ship it, then polish it.", "Make it work, make it right, make it fast.",
+      "Weeks of coding can save hours of planning.", "Done beats perfect.", "Ask better questions, not just faster answers.",
+    ];
+
+    const quips = [
+      "Compiling… with chai.",
+      "It works on my machine.",
+      "Just one more commit.",
+      "Training a model. Please hold.",
+      "Standup in 5. Always.",
+    ];
+
+  </script>
+  <script id="audio">
+    /** Music + sound effects. Tracks come from `tracks` in the content script: a real audio file when `src` is set, otherwise a synthesized placeholder. */
+
+    let ctx, master, timer, audioEl;
+    let on = false;
+    let current = 0;
+
+    function ensure() {
+      if (!ctx) ctx = new AudioContext();
+      return ctx;
+    }
+
+    function isSoundOn() { return on; }
+    function trackLabel() { const t = tracks[current]; return `${t.title} · ${t.artist}`; }
+
+    function toggleSound() {
+      on = !on;
+      if (on) startLoop();
+      else stopLoop();
+      return on;
+    }
+
+    function nextTrack() { current = (current + 1) % tracks.length; on = true; startLoop(); }
+
+    function blip(freq = 520) {
+      if (!on) return;
+      const c = ensure();
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "square";
+      o.frequency.value = freq;
+      g.gain.value = 0.03;
+      o.connect(g).connect(c.destination);
+      o.start();
+      o.stop(c.currentTime + 0.08);
+    }
+
+    /** One soft note with an attack/decay envelope and optional vibrato. */
+    function tone(c, freq, t0, dur, type, vol, vib) {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5; lg.gain.value = freq * 0.006; l.connect(lg).connect(o.frequency); l.start(t0); l.stop(t0 + dur + 0.1); }
+      o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + 0.1);
+    }
+
+    function startLoop() {
+      const c = ensure();
+      if (c.state === "suspended") c.resume();
+      stopLoop();
+      const t = tracks[current];
+      if (t.src) { audioEl = new Audio(t.src); audioEl.loop = true; audioEl.volume = 0.7; audioEl.play().catch(() => { }); return; }
+      master = c.createGain(); master.connect(c.destination);
+      const beat = 60 / (t.bpm || 70); let n = 0;
+      const tick = () => { // pad chord every 4 beats + a lead note per beat
+        const t0 = c.currentTime + 0.05, chord = t.chords[Math.floor(n / 4) % t.chords.length], f = t.lead[n % t.lead.length];
+        if (n % 4 === 0) chord.forEach((hz, i) => tone(c, hz, t0 + i * 0.03, beat * 4, "triangle", 0.035));
+        if (f) tone(c, f, t0, beat * 1.6, "sine", 0.06, true);
+        n++;
+      };
+      tick(); timer = setInterval(tick, beat * 1000);
+    }
+
+    function stopLoop() {
+      clearInterval(timer);
+      if (audioEl) { audioEl.pause(); audioEl = null; }
+      if (master) { master.disconnect(); master = null; } // silences every scheduled note at once
+    }
+  </script>
+  <script id="app-logic">
+
+    const found = new Set();
+    let activePanel = null;
+
+    /** Map content.js theme keys → CSS variables. Add a key here to expose a new colour. */
+    const VARS = {
+      accent: "--accent", accentInk: "--accent-ink", skyTop: "--sky-top", skyMid: "--sky-mid",
+      skyHorizon: "--sky-horizon", ground: "--ground", window: "--window", windowDeep: "--window-deep", building: "--building"
+    };
+
+    function applyTheme(t = theme) {
+      Object.entries(VARS).forEach(([k, v]) => document.documentElement.style.setProperty(v, t[k]));
+      document.title = `${site.name} · ${site.role}`;
+    }
+
+    /** 8-bit sprite → CSS box-shadow: one px×px square per non-"." character. */
+    const COUNTS = { projects: projects.length, skills: skills.length, awards: awards.length };
+
+    /** 8-bit sprite → CSS box-shadow: one px×px square per non-"." character.
+     *  Add `outline: "#ffffff"` to a sprite to wrap it in an auto-generated 1-pixel outline. */
+    /* Auto pixel-art styling for every sprite: lit top edges, shaded undersides, optional rings.
+       Per sprite: `edge` (dark ring, default #1a1a1a, false = off) and `outline` (outer ring, e.g. "#ffffff"). */
+    const shade = (hex, f) => "#" + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, "0")).join("");
+    const spriteRings = (s) => (s.edge === false ? 0 : 1) + (s.outline ? 1 : 0);
+    function spriteBox(s) { const r = spriteRings(s); return { o: r * s.px, w: (s.rows[0].length + 2 * r) * s.px, h: (s.rows.length + 2 * r) * s.px }; }
+
+    function spriteCss(s) {
+      const { rows, palette, px, outline } = s, edge = s.edge === undefined ? "#1a1a1a" : s.edge;
+      const cells = new Map();
+      rows.forEach((row, y) => [...row].forEach((c, x) => c !== "." && cells.set(`${x},${y}`, palette[c])));
+      const base = new Map(cells); // light comes from the top
+      for (const [k, col] of base) {
+        const [x, y] = k.split(",").map(Number);
+        if (!base.has(`${x},${y - 1}`)) cells.set(k, shade(col, 1.18));
+        else if (!base.has(`${x},${y + 1}`) || !base.has(`${x + 1},${y}`)) cells.set(k, shade(col, 0.8));
+      }
+      const ring = (col) => { for (const k of [...cells.keys()]) { const [x, y] = k.split(",").map(Number); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (!cells.has(`${x + dx},${y + dy}`)) cells.set(`${x + dx},${y + dy}`, col); } };
+      if (edge) ring(edge);
+      if (outline) {
+        for (const k of [...cells.keys()]) {
+          const [x, y] = k.split(",").map(Number);
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (!cells.has(`${x + dx},${y + dy}`)) cells.set(`${x + dx},${y + dy}`, outline);
+        }
+      }
+      const { o } = spriteBox(s); // ring thickness: shifts the sprite so the rings stay inside the button box
+      const dots = [...cells].map(([k, col]) => { const [x, y] = k.split(",").map(Number); return `${x * px}px ${y * px}px 0 ${col}`; });
+      return `left:${o}px;top:${o}px;width:${px}px;height:${px}px;box-shadow:${dots.join(",")}`;
+    }
+
+    const shown = (o) => o.project === undefined || !!projects[o.project]; // skip things tied to a hidden project
+    // A prop tied to a hidden project stays on screen (as a plain object opening the Projects panel) if it has an altLabel
+    const propFor = (p) => (shown(p) ? p : p.altLabel ? { ...p, project: undefined, panel: "projects", label: p.altLabel } : null);
+
+    function roomHtml(r) {
+      const props = (r.props || []).map(propFor).filter(Boolean).map((p) => {
+        const pos = `style="left:${p.x}px;top:${p.y}px"`;
+        const act = p.trait ? `data-action="trait" data-trait="${p.trait}"` : p.msg ? `data-action="say" data-msg="${p.msg}"` : p.action ? `data-action="${p.action}"` : p.project !== undefined ? `data-project="${p.project}"` : p.panel ? `data-panel="${p.panel}"` : "";
+        if (p.sprite) { // any 8-bit sprite from `sprites`; flip:true mirrors it
+          const s = sprites[p.sprite], { o, w, h } = spriteBox(s);
+          return `<button class="prop ${p.t}" ${act} aria-label="${p.label}" style="left:${p.x - o}px;top:${p.y - o}px;width:${w}px;height:${h}px${p.flip ? ";transform:scaleX(-1)" : ""}"><i class="px" style="${spriteCss(s)}"></i></button>`;
+        }
+        return act ? `<button class="prop ${p.t}" ${act} aria-label="${p.label}" ${pos}>${p.text || ""}</button>` : `<i class="prop ${p.t}" ${pos}>${p.text || ""}</i>`;
+      }).join("");
+      const people = (r.people || []).filter(shown).map((p) => {
+        const act = p.trait ? `data-action="trait" data-trait="${p.trait}"` : p.project !== undefined ? `data-project="${p.project}"` : `data-panel="${p.panel || r.panel}"`;
+        return `<div class="resident${p.narrow ? " narrow" : ""}" style="left:${p.x}px;top:${p.y}px">
+      <button class="plate" ${act} aria-label="${p.name}"><b>${p.name}</b><small>${p.role || ""}</small></button>
+      ${p.bubble ? `<span class="bubble">${p.bubble}</span>` : ""}
+    </div>`;
+      }).join("");
+      return `<div class="room" data-panel="${r.panel}" aria-label="${r.name}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${r.bg}">
+    ${props}${people}<button class="room-title" data-panel="${r.panel}">${r.name}${r.count ? `<span class="badge">${COUNTS[r.count]}</span>` : ""}</button></div>`;
+    }
+
+    function wallHtml() {
+      const mb = spriteBox(mystery);
+      const shelves = [[44, 126], [364, 126], [984, 206]].map(([x, w]) => `<i class="wall-shelf" style="left:${x}px;width:${w}px"></i>`).join("");
+      const plants = [60, 100, 140, 380, 420, 460, 1000, 1040, 1080, 1120, 1160].map((x) => `<i class="prop plant on-wall" style="left:${x}px;top:130px"></i>`).join("");
+      return `<div class="wall"><i class="lights"></i>${shelves}<button class="tab-tag" data-action="tabhint" aria-label="Keyboard tip">Tab</button>${plants}
+    <button class="logo" data-panel="guide" aria-label="Guide: tap the mystery box"><span style="position:relative;display:block;width:${mb.w}px;height:${mb.h}px"><i style="position:absolute;${spriteCss(mystery)}"></i></span></button><span class="psst">Psst, hit me</span>
+    <div class="cork"><div class="cork-title">Project board: ${projects.length} projects</div>
+      ${projects.map((p, i) => `<button class="note n${i % 3}" data-project="${i}" aria-label="${p.title}">${p.title}</button>`).join("")}</div>
+    <button class="neon" data-action="lights" aria-label="Neon sign: tap to dim the lights">${site.neon.map((l) => `<span>${l}</span>`).join("")}</button></div>`;
+    }
+
+    function panelHtml() {
+      return `
+    <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <button class="panel-close" data-action="close" aria-label="Close">✕</button>
+      <div class="panel-scroll" id="panel-scroll">
+        <div class="panel-kicker" id="panel-kicker"></div>
+        <h2 id="panel-title"></h2>
+        <p id="panel-body"></p>
+        <div id="panel-extra"></div>
+      </div>
+      ${["up", "down"].map((d) => { const a = d === "up" ? arrowUp : arrowDown, b = spriteBox(a); return `<button class="pan-arrow ${d}" data-action="panel-${d}" aria-label="Scroll ${d}"><span style="position:relative;display:block;width:${b.w}px;height:${b.h}px"><i style="position:absolute;${spriteCss(a)}"></i></span></button>`; }).join("")}
+    </aside>
+  `;
+    }
+
+    /* ===== ARCADE: tap the TV or console to play "Starship Defender" (Space-Invaders style) =====
+       Controls: ← → / A D move, Space / ↑ fire, P pause, Esc exit. Touch: on-screen buttons. Tweak numbers in arcadeStep(). */
+    const ARC = { keys: {}, raf: 0, last: 0, s: null, g: null };
+    const ALIEN_ART = ["..#.....#..", "...#...#...", "..#######..", ".##.###.##.", "###########", "#.#######.#", "#.#.....#.#", "...##.##..."];
+    const SHIP_ART = ["......#......", ".....###.....", ".....###.....", "#############", "#############", "#############"];
+
+    function arcadeOpen() { return document.querySelector("#arcade")?.classList.contains("is-open"); }
+
+    function arcadeNew(level = 1, keep) {
+      const aliens = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) aliens.push({ x: 60 + c * 44, y: 44 + r * 34, r });
+      const stars = ARC.s ? ARC.s.stars : Array.from({ length: 45 }, () => ({ x: Math.random() * 480, y: Math.random() * 360, v: 8 + Math.random() * 22 }));
+      ARC.s = { level, score: keep ? keep.score : 0, lives: keep ? keep.lives : 3, aliens, dir: 1, speed: 16 + level * 8, ship: { x: 220, cd: 0 }, shots: [], bombs: [], over: false, paused: false, stars };
+    }
+
+    function arcadeStep(dt) {
+      const s = ARC.s, k = ARC.keys;
+      s.stars.forEach((st) => { st.y = (st.y + st.v * dt) % 360; });
+      if (s.over || s.paused) return;
+      s.ship.x = Math.max(8, Math.min(433, s.ship.x + ((k.right ? 1 : 0) - (k.left ? 1 : 0)) * 230 * dt));
+      s.ship.cd -= dt;
+      if (k.fire && s.ship.cd <= 0) { s.shots.push({ x: s.ship.x + 19, y: 298 }); s.ship.cd = 0.35; blip(880); }
+      s.shots.forEach((b) => (b.y -= 380 * dt)); s.shots = s.shots.filter((b) => b.y > -10);
+      const edge = s.aliens.some((a) => (s.dir > 0 && a.x + 33 > 472) || (s.dir < 0 && a.x < 8));
+      if (edge) { s.dir *= -1; s.aliens.forEach((a) => (a.y += 14)); }
+      const rush = 1 + (32 - s.aliens.length) / 22; // fewer aliens march faster
+      s.aliens.forEach((a) => (a.x += s.dir * s.speed * rush * dt));
+      if (s.aliens.length && Math.random() < dt * (0.9 + s.level * 0.3)) { const a = s.aliens[Math.floor(Math.random() * s.aliens.length)]; s.bombs.push({ x: a.x + 16, y: a.y + 24 }); }
+      s.bombs.forEach((b) => (b.y += 170 * dt));
+      s.shots.forEach((b) => { const i = s.aliens.findIndex((a) => b.x > a.x && b.x < a.x + 33 && b.y > a.y && b.y < a.y + 24); if (i >= 0) { s.aliens.splice(i, 1); b.y = -99; s.score += 10 * s.level; blip(220); } });
+      s.bombs.forEach((b) => { if (b.y > 298 && b.y < 320 && b.x > s.ship.x && b.x < s.ship.x + 39) { b.y = 999; s.lives--; blip(110); if (s.lives <= 0) s.over = true; } });
+      s.bombs = s.bombs.filter((b) => b.y < 360);
+      if (s.aliens.some((a) => a.y + 24 > 298)) s.over = true;
+      if (!s.aliens.length) arcadeNew(s.level + 1, s);
+    }
+
+    function arcadeDraw() {
+      const g = ARC.g, s = ARC.s, art = (rows, x, y, col) => { g.fillStyle = col; rows.forEach((row, j) => [...row].forEach((c, i) => c === "#" && g.fillRect(x + i * 3, y + j * 3, 3, 3))); };
+      g.fillStyle = "#070b1f"; g.fillRect(0, 0, 480, 360);
+      g.fillStyle = "#fff"; s.stars.forEach((st) => g.fillRect(st.x, st.y, 2, 2));
+      const cols = ["#ff5fa2", "#ffb703", "#38ff9a", "#7aa2ff"];
+      s.aliens.forEach((a) => art(ALIEN_ART, a.x, a.y, cols[a.r]));
+      art(SHIP_ART, s.ship.x, 300, "#38ff9a");
+      g.fillStyle = "#fff"; s.shots.forEach((b) => g.fillRect(b.x, b.y, 3, 10));
+      g.fillStyle = "#ff3b5c"; s.bombs.forEach((b) => g.fillRect(b.x, b.y, 3, 10));
+      g.font = "16px 'Pixelify Sans', monospace"; g.fillStyle = "#ffb703";
+      g.fillText(`SCORE ${s.score}`, 12, 22); g.fillText(`LEVEL ${s.level}`, 200, 22); g.fillText("♥".repeat(Math.max(0, s.lives)), 410, 22);
+      if (s.over || s.paused) {
+        g.fillStyle = "rgba(0,0,0,0.62)"; g.fillRect(0, 0, 480, 360); g.fillStyle = "#fff"; g.textAlign = "center";
+        g.font = "30px 'Pixelify Sans', monospace"; g.fillText(s.over ? "GAME OVER" : "PAUSED", 240, 168);
+        g.font = "15px 'Pixelify Sans', monospace"; g.fillText(s.over ? `Score ${s.score} · Fire or Enter to play again` : "Press P to resume", 240, 200); g.textAlign = "left";
+      }
+    }
+
+    function arcadeLoop(t) {
+      const dt = Math.min(0.05, (t - (ARC.last || t)) / 1000); ARC.last = t;
+      arcadeStep(dt); arcadeDraw(); ARC.raf = requestAnimationFrame(arcadeLoop);
+    }
+
+    function openArcade() {
+      const el = document.querySelector("#arcade"); if (!el) return;
+      el.classList.add("is-open"); ARC.g = el.querySelector("canvas").getContext("2d"); ARC.s = null; arcadeNew(); ARC.last = 0;
+      cancelAnimationFrame(ARC.raf); ARC.raf = requestAnimationFrame(arcadeLoop);
+    }
+    function closeArcade() { document.querySelector("#arcade")?.classList.remove("is-open"); cancelAnimationFrame(ARC.raf); ARC.keys = {}; }
+
+    function bindArcade() {
+      const map = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "fire", ArrowUp: "fire", KeyW: "fire" };
+      addEventListener("keydown", (e) => { // capture phase: while the game is open it owns the keyboard
+        if (!arcadeOpen()) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (e.code === "Escape") return closeArcade();
+        if (e.code === "KeyP" && !ARC.s.over) ARC.s.paused = !ARC.s.paused;
+        if ((e.code === "Enter" || e.code === "Space") && ARC.s.over) return arcadeNew();
+        if (map[e.code]) ARC.keys[map[e.code]] = true;
+      }, true);
+      addEventListener("keyup", (e) => { if (map[e.code]) ARC.keys[map[e.code]] = false; }, true);
+      const el = document.querySelector("#arcade");
+      el.addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-arc]"); if (!b) return; ARC.keys[b.dataset.arc] = true; if (ARC.s.over && b.dataset.arc === "fire") arcadeNew(); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => el.addEventListener(ev, () => (ARC.keys = {}), true));
+    }
+
+    /* ===== QUICK VIEW: a plain, readable summary for visitors who don't want to explore (also good for screen readers) ===== */
+    function quickHtml() {
+      const links = socials.filter((x) => x.href);
+      return `<div class="quick" id="quick" role="dialog" aria-modal="true" aria-label="Quick view">
+    <div class="quick-card">
+      <button class="quick-x" data-action="quick-close" aria-label="Close quick view">✕</button>
+      <div class="meta">${site.role} · ${site.location}</div>
+      <h2>${site.name}</h2>
+      <p>${site.tagline}</p>
+      <div class="socials"><button class="copy-btn" data-action="quick-enter">Enter the office →</button><a href="mailto:${site.email}">${site.email}</a>${links.map((x) => `<a href="${x.href}" target="_blank" rel="noreferrer">${x.label}</a>`).join("")}${site.resumeUrl && site.resumeUrl !== "#" ? `<a href="${site.resumeUrl}" target="_blank" rel="noreferrer">Resume</a>` : ""}</div>
+      <h3>About</h3><p>${panels.about.body}</p>
+      <h3>Projects</h3>${projects.map((p) => `<div class="q-proj"><h4>${p.title}<span>${p.year} · ${p.role}</span></h4><p>${p.blurb}${p.result ? ` <b>${p.result}</b>` : ""}</p>${tagsHtml(p.tags)}</div>`).join("")}
+      <h3>Skills</h3>${skills.map((x) => `<p><b>${x.group}:</b> ${x.items.join(", ")}</p>`).join("")}
+      <h3>Wins</h3><ul>${awards.map((a) => `<li>${a.icon} <b>${a.title}</b> · ${a.detail}</li>`).join("")}</ul>
+      <h3>Personality</h3><ul>${traits.map((x) => `<li>${x.icon} <b>${x.name}</b> · ${x.proof}</li>`).join("")}</ul>
+      <h3>Journey</h3><ul>${journey.map((j) => `<li><b>${j.when}</b> · ${j.title}: ${j.text}</li>`).join("")}</ul>
+    </div>
+  </div>`;
+    }
+    const openQuick = () => { const q = document.querySelector("#quick"); q.classList.add("is-open"); q.scrollTop = 0; };
+    const closeQuick = () => document.querySelector("#quick")?.classList.remove("is-open");
+
+    /* ===== ZOOM + PAN for the office (pinch / drag on touch, Ctrl+wheel or ＋ － buttons on desktop) ===== */
+    const VIEW = { z: 1, x: 0, y: 0 };
+    const baseK = () => Math.min(innerWidth / 1286, (innerHeight - 64) / 810);
+    function applyView() {
+      const st = document.querySelector("#stage"); if (!st) return;
+      const s = baseK() * VIEW.z, W = 1286 * s, H = 810 * s, mx = Math.max(0, (W - innerWidth) / 2 + 30);
+      VIEW.x = Math.max(-mx, Math.min(mx, VIEW.x));
+      VIEW.y = H + 60 > innerHeight ? Math.max(Math.min(0, innerHeight - 60 - H - 20), Math.min(20, VIEW.y)) : 0;
+      if (VIEW.z === 1) { VIEW.x = 0; VIEW.y = 0; }
+      st.style.transform = `translate(calc(-50% + ${VIEW.x}px), ${VIEW.y}px) scale(${s})`;
+    }
+    function zoomAt(z1, cx, cy) { // keep the point under (cx, cy) fixed while zooming
+      const k = baseK(), s0 = k * VIEW.z; z1 = Math.max(1, Math.min(3.5, z1));
+      const dx = (cx - innerWidth / 2 - VIEW.x) / s0, dy = (cy - 60 - VIEW.y) / s0;
+      VIEW.z = z1; VIEW.x = cx - innerWidth / 2 - dx * k * z1; VIEW.y = cy - 60 - dy * k * z1; applyView();
+    }
+    function bindView() {
+      const st = document.querySelector("#stage"), ptrs = new Map(); let moved = 0, lastDist = 0;
+      st.style.touchAction = "none";
+      st.addEventListener("pointerdown", (e) => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 1) moved = 0; lastDist = 0; });
+      st.addEventListener("pointermove", (e) => {
+        if (!ptrs.has(e.pointerId)) return;
+        const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+        if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (lastDist) zoomAt(VIEW.z * d / lastDist, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); lastDist = d; moved = 99; }
+        else if (VIEW.z > 1) { const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved > 8) { VIEW.x += dx; VIEW.y += dy; applyView(); } }
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => st.addEventListener(ev, (e) => { ptrs.delete(e.pointerId); lastDist = 0; }));
+      st.addEventListener("click", (e) => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true); // a drag is not a tap
+      st.addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(VIEW.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX, e.clientY); }, { passive: false });
+    }
+
+    function render() {
+      document.querySelector("#app").innerHTML = `
+    <main class="scene" id="scene">
+      <h1 class="sr-only">${site.title}. Explore the office.</h1>
+      <div class="hud">
+        <button class="hud-btn" data-action="facts"><i class="coin-ico"></i> <span id="fact-count">0</span>/${facts.length}</button>
+        <div class="hud-right">
+          <button class="hud-btn" data-action="quick">Quick view</button>
+          <button class="hud-btn" data-action="zoom-out" aria-label="Zoom out">－</button><button class="hud-btn" data-action="zoom-in" aria-label="Zoom in">＋</button>
+          <button class="hud-btn hot" data-action="projects">Projects (${projects.length})</button>
+          <button class="hud-btn" data-action="sound" id="sound-btn">♪ off</button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        ${wallHtml()}
+        ${rooms.map(roomHtml).join("")}
+        <div class="footer"><a href="mailto:${site.email}">Email</a>${socials.filter((s) => s.href).map((s) => `<a href="${s.href}" target="_blank" rel="noreferrer">${s.label}</a>`).join("")}</div>
+        ${facts.map((f) => `<button class="hotspot" data-fact="${f.id}" style="left:${f.x}%;top:${f.y}%" aria-label="Coin: ${f.title}"><span class="spark"></span></button>`).join("")}
+      </div>
+      ${landingHtml()}
+      ${quickHtml()}
+      ${panelHtml()}
+      <div class="arcade" id="arcade" aria-label="Arcade">
+        <div class="tv-big">
+          <button class="arcade-close" data-action="arcade-close" aria-label="Close game">✕</button>
+          <canvas width="480" height="360"></canvas>
+          <div class="arcade-bar"><span>← → or A D move · Space fire · P pause · Esc exit</span>
+            <div class="arc-btns"><button data-arc="left" aria-label="Move left">◀</button><button data-arc="fire" aria-label="Fire">FIRE</button><button data-arc="right" aria-label="Move right">▶</button></div></div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="tip" id="tip"></div>
+    </main>`;
+      fit();
+    }
+
+    /** Scale the 1286×810 stage to fit any screen. */
+    function fit() {
+      const k = Math.min(innerWidth / 1286, (innerHeight - 64) / 810);
+      applyView();
+      document.querySelector("#land-canvas")?.style.setProperty("--k", Math.min(innerWidth / 700, innerHeight / 720)); // landing scene
+    }
+    addEventListener("resize", () => document.querySelector("#stage") && fit());
+
+    /** panel id → extra HTML. Add a new entry here to give any panel rich content. */
+    function extraFor(id) {
+      const map = {
+        projects: projectBlock, skills: skillBlock, journey: journeyBlock,
+        awards: awardsBlock, contact: contactBlock, traits: traitsBlock, chai: () => brewBlock("chai"), coffee: () => brewBlock("coffee"),
+        now: () => `<div class="chips">${(panels.now.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>`,
+        about: () => `<div class="chips">${(panels.about.chips || []).map((c) => `<span class="chip">${c}</span>`).join("")}</div>`,
+      };
+      return map[id] ? map[id]() : "";
+    }
+
+    const tagsHtml = (arr) => `<div class="tags">${arr.map((t) => `<span class="tag">${t}</span>`).join("")}</div>`;
+
+    function projectBlock() {
+      return `<div class="list">${projects.map((p) => `
+    <details class="card">
+      <summary><div class="meta">${p.year} · ${p.role}</div><h3>${p.title}</h3><p>${p.blurb}</p></summary>
+      ${p.problem ? `<dl class="story"><dt>Problem</dt><dd>${p.problem}</dd><dt>Built</dt><dd>${p.built}</dd><dt>Result</dt><dd>${p.result}</dd></dl>` : ""}
+      <ul class="hl">${(p.highlights || []).map((h) => `<li>${h}</li>`).join("")}</ul>
+      ${tagsHtml(p.tags)}
+      <div class="socials">
+        ${p.href ? `<a href="${p.href}" target="_blank" rel="noreferrer">Code</a>` : ""}
+        ${p.live && p.live !== "#" ? `<a href="${p.live}" target="_blank" rel="noreferrer">Live demo</a>` : ""}
+      </div>
+    </details>`).join("")}</div>`;
+    }
+
+    function skillBlock() {
+      return `<div class="list">${skills.map((s) => `
+    <div class="card"><div class="meta">${s.group}</div>
+      <div class="chips">${s.items.map((i) => `<span class="chip">${i}</span>`).join("")}</div></div>`).join("")}</div>`;
+    }
+
+    function journeyBlock() {
+      const btn = (f, l) => `<button class="pill${f === "all" ? " on" : ""}" data-filter="${f}">${l}</button>`;
+      return `<div class="pills">${btn("all", "All")}${btn("work", "Experience")}${btn("edu", "Education")}</div>
+    <ol class="timeline">${journey.map((j) => `
+      <li class="tl-item" data-type="${j.type}"><span class="meta">${j.when}</span><h3>${j.title}</h3><p>${j.text}</p></li>`).join("")}</ol>`;
+    }
+
+    function awardsBlock() {
+      return `<div class="list">${awards.map((a) => `
+    <div class="card award"><span class="ico">${a.icon}</span><div><h3>${a.title}</h3><p>${a.detail}</p></div></div>`).join("")}</div>`;
+    }
+
+    function traitsBlock() {
+      return `<div class="list">${traits.map((x) => `<div class="card award"><span class="ico">${x.icon}</span><div><h3>${x.name}</h3><p>${x.proof}</p></div></div>`).join("")}</div>`;
+    }
+
+    function contactBlock() {
+      return `<p>${site.location}</p>
+    <div class="socials">
+      <button class="copy-btn" data-action="copy">Copy email</button>
+      <a href="mailto:${site.email}">Email me</a>
+      ${socials.filter((s) => s.href).map((s) => `<a href="${s.href}" target="_blank" rel="noreferrer">${s.label}</a>`).join("")}
+      ${site.resumeUrl && site.resumeUrl !== "#" ? `<a href="${site.resumeUrl}" target="_blank" rel="noreferrer">Resume</a>` : ""}
+    </div>`;
+    }
+
+    /* ===== BREWING: the chai mug brews chai only, the espresso machine brews coffee only (menus = `drinks` in the content script) ===== */
+    const BREW = { drink: "chai", picked: new Set(), count: 0 };
+
+    function brewColor() {
+      const p = BREW.picked; // strong add-ins darken the cup, milk lightens it
+      const f = 1 - (p.has("extra kadak") || p.has("extra shot") ? 0.2 : 0) + (p.has("oat milk") ? 0.25 : 0);
+      return shade(drinks[BREW.drink].color, f);
+    }
+
+    function brewBlock(drink) {
+      if (BREW.drink !== drink) { BREW.drink = drink; BREW.picked.clear(); }
+      const d = drinks[drink];
+      return `<div id="brew">
+    <h3 class="brew-title">${d.heading}</h3>
+    <div class="brew-row">
+      <button class="cup" id="cup" data-action="pour" aria-label="Tap to brew"><span class="cup-fill" id="cup-fill" style="--drink:${brewColor()}"></span><span class="steam">~ ~</span></button>
+      <div class="brew-side">
+        <div class="meta">Add-ins</div>
+        <div class="chips">${d.addins.map(([n, i]) => `<button class="chip${BREW.picked.has(n) ? " on" : ""}" data-addin="${n}">${i} ${n}</button>`).join("")}</div>
+        <button class="copy-btn" data-action="pour">Brew it</button>
+        <p class="brew-msg" id="brew-msg">Pick your add-ins, then tap the cup.</p>
+      </div>
+    </div>
+    <div class="socials"><button class="pill" data-action="close">Back to exploring</button><button class="pill" data-panel="contact">Say hi over ${drink}</button></div>
+  </div>`;
+    }
+    const tintCup = () => document.querySelector("#cup-fill")?.style.setProperty("--drink", brewColor());
+
+    function pourDrink() {
+      const cup = document.querySelector("#cup"), msg = document.querySelector("#brew-msg");
+      if (!cup) return;
+      cup.classList.remove("filled"); void cup.offsetWidth; // restart the fill animation
+      tintCup(); cup.classList.add("filled"); msg.textContent = "Brewing…"; blip(420);
+      const adds = [...BREW.picked], name = drinks[BREW.drink].label.toLowerCase();
+      setTimeout(() => { BREW.count++; msg.textContent = `Your ${adds.length ? adds.join(" + ") + " " : "plain "}${name} is ready. Cheers! (${BREW.count} brewed)`; blip(660); }, 1700);
+    }
+
+    /* ===== The conversation at the café table: tap either person to move the chat along ===== */
+    const TALK = { i: 0 };
+    function talkSay(i) {
+      const [who, line] = chat[i % chat.length];
+      document.querySelectorAll(".tbubble").forEach((b) => b.classList.remove("on"));
+      const b = document.querySelector(who === "me" ? ".tb-me" : ".tb-guest");
+      if (b) { b.textContent = line; b.classList.add("on"); }
+    }
+
+    /* Panel scrolling: the scrollbar is hidden, so these pixel arrows (and wheel / touch / ↑ ↓ keys) scroll it. */
+    function panelScroll(dir) { const el = document.querySelector("#panel-scroll"); el.scrollBy({ top: dir * el.clientHeight * 0.7, behavior: "smooth" }); }
+    function updateArrows() {
+      const el = document.querySelector("#panel-scroll"); if (!el) return;
+      const more = el.scrollHeight > el.clientHeight + 2;
+      document.querySelectorAll(".pan-arrow").forEach((a) => a.classList.toggle("hide", !more));
+      document.querySelector(".pan-arrow.up").disabled = el.scrollTop <= 2;
+      document.querySelector(".pan-arrow.down").disabled = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    }
+
+    function openPanel(id, fact) {
+      const panel = document.querySelector("#panel");
+      const data = fact
+        ? { kicker: "Hidden fact", title: fact.title, body: fact.text }
+        : panels[id];
+      if (!data) return;
+      activePanel = id;
+      document.querySelector("#panel-kicker").textContent = data.kicker;
+      document.querySelector("#panel-title").textContent = data.title;
+      document.querySelector("#panel-body").textContent = data.body;
+      document.querySelector("#panel-extra").innerHTML = fact ? "" : extraFor(id);
+      panel.classList.add("is-open");
+      document.querySelectorAll(".start-here").forEach((r) => r.classList.remove("start-here"));
+      document.querySelector("#panel-scroll").scrollTop = 0;
+      requestAnimationFrame(updateArrows);
+      blip(660);
+    }
+
+    function closePanel() {
+      document.querySelector("#panel").classList.remove("is-open");
+      activePanel = null;
+    }
+
+    function toast(text) {
+      const el = document.querySelector("#toast");
+      el.textContent = text;
+      el.classList.add("is-on");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("is-on"), 2200);
+    }
+
+    function collect(id) {
+      if (found.has(id)) return;
+      const fact = facts.find((f) => f.id === id);
+      found.add(id);
+      const btn = document.querySelector(`[data-fact="${id}"] .spark`);
+      if (btn) btn.classList.add("found");
+      document.querySelector("#fact-count").textContent = String(found.size);
+      blip(880);
+      toast(`${fact.title} · ${found.size}/${facts.length}`);
+      openPanel("fact", fact);
+      if (found.size === facts.length) setTimeout(() => openPanel("reward"), 1600);
+    }
+
+    /* ===== LANDING: the HQ seen from outside at night. The visitor sees only this until they press start (or Enter). =====
+       Windows show little silhouettes (desks, whiteboard, sofa). Edit LAND_FLOORS to change who is working late. */
+    const silhouette = (x, o = {}) => `<i class="sil${o.tall ? " tall" : ""}${o.sit ? " sit" : ""}" style="left:${x}px"></i>${o.lap ? `<b class="lap" style="left:${x - 3}px"></b>` : ""}`;
+    const lapTop = (x) => `<b class="lap" style="left:${x}px"></b>`;
+    const LAND_FLOORS = [
+      `${[42, 140, 226].map((x) => `<b class="pend" style="left:${x}px"></b>`).join("")}<i class="deskbar"></i>${[24, 66, 120, 162, 208, 236].map(lapTop).join("")}`,   // top floor: lit laptops, nobody at them
+      `<i class="wboard">${"<u></u>".repeat(8)}</i><b class="point"></b>${silhouette(120, { tall: true })}`,                                                         // middle floor: the one person, presenting
+      `<i class="sofa-l"></i><i class="desk-l"></i><i class="mon-l"></i>`,                                                                                        // bottom floor: empty sofa + desk
+    ];
+
+    /* Passing train behind the building: 6 lit carriages, a few passengers. Speed/gap = the `trainrun` animation in the CSS. */
+    function trainHtml() {
+      const car = (c) => `<i class="car">${Array.from({ length: 6 }, (_, w) => `<b${(c * 7 + w * 3) % 4 === 0 ? ' class="pp"' : ""}></b>`).join("")}</i>`;
+      return `<div class="l-train">${Array.from({ length: 6 }, (_, c) => car(c)).join("")}</div>`;
+    }
+
+    /* Sky lanterns drifting up behind the building. Count and speed: change `8` and the duration range (seconds) below. Tap one to make a wish. */
+    function lanterns() {
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      return Array.from({ length: 8 }, () => {
+        const sc = rnd(0.7, 1.35), d = rnd(36, 64);
+        return `<button class="lantern" data-action="lantern" aria-label="Sky lantern: tap to make a wish" style="--x:${rnd(3, 94).toFixed(1)}%;--s:${sc.toFixed(2)};--d:${d.toFixed(1)}s;--delay:-${rnd(0, d).toFixed(1)}s;--sway:${Math.round(rnd(-70, 70))}px"><i class="lan-body"></i></button>`;
+      }).join("");
+    }
+
+    function landingHtml() {
+      const stars = Array.from({ length: 70 }, () => `<i class="l-star" style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 70).toFixed(1)}%;animation-delay:${(Math.random() * 4).toFixed(1)}s;--s:${1 + Math.floor(Math.random() * 3)}px"></i>`).join("");
+      const cat = sprites.cat, box = spriteBox(cat);
+      return `<div class="landing" id="landing">
+    ${stars}${lanterns()}<button class="l-moon" data-action="dawn" aria-label="Moon: tap to change the sky"></button>
+    <div class="land-canvas" id="land-canvas">
+      <i class="l-ground"></i><i class="l-water"></i>${trainHtml()}<i class="l-rail"></i>
+      <div class="hq-logo">${site.handle}<i class="logo-bird"></i></div>
+      <div class="hq-body"><div class="hq-top"></div>${LAND_FLOORS.map((f) => `<div class="hq-floor">${f}</div>`).join("")}</div>
+      <div class="hq-banner">
+        <span class="b-line">BUILD WHAT YOU LOVE</span>
+        <div class="b-cat" style="width:${box.w}px;height:${box.h}px"><i style="position:absolute;${spriteCss(cat)}"></i></div>
+        <span class="b-pa">EXPLICIT<br/>CHAI</span>
+        <span class="b-tag">${site.shortName}·HQ</span>
+      </div>
+      <div class="hq-door"><i class="dl"></i><i class="dr"></i></div>
+      <i class="l-tree" style="left:150px"></i><i class="l-tree" style="left:330px"></i><i class="l-tree" style="left:1020px"></i><i class="l-tree" style="left:1180px"></i>
+      <button class="press-start" data-action="start"><i class="play"></i>${site.startLabel}</button>
+      <p class="l-hint">${site.startHint}</p>
+      <button class="l-quick" data-action="quick">Just want the quick version? →</button>
+    </div>
+  </div>`;
+    }
+
+    function start() {
+      const scene = document.querySelector("#scene"), landing = document.querySelector("#landing");
+      if (scene.classList.contains("is-live") || landing?.classList.contains("entering")) return;
+      landing.classList.add("entering"); blip(392); // doors slide open, camera pushes in, then the office appears
+      setTimeout(() => {
+        scene.classList.add("is-live"); landing.remove(); toast(innerWidth < 700 ? "Pinch to zoom · drag to move around" : site.guideHint); blip(523);
+        const first = document.querySelector('.room[data-panel="projects"]'); first?.classList.add("start-here"); setTimeout(() => first?.classList.remove("start-here"), 14000); // "start here" nudge
+      }, 1300);
+    }
+
+    function bind() {
+      bindArcade();
+      bindView();
+      const ps = document.querySelector("#panel-scroll");
+      ps.addEventListener("scroll", updateArrows);
+      new ResizeObserver(updateArrows).observe(document.querySelector("#panel-extra")); // accordions opening/closing change the height
+      const scene = () => document.querySelector("#scene");
+
+      document.addEventListener("click", (e) => {
+        // Tap a teammate → random quip
+        if (e.target.closest(".person")) { toast(quips[Math.floor(Math.random() * quips.length)]); blip(500); return; }
+
+        const t = e.target.closest("[data-action],[data-panel],[data-fact],[data-filter],[data-project],[data-addin]");
+        if (!t) { if (!e.target.closest(".panel") && activePanel) closePanel(); return; }
+
+        const { action, panel, fact, filter, project, addin } = t.dataset;
+        if (t.classList.contains("logo")) { // mystery box: bump + coin
+          t.classList.add("bump"); const coin = document.createElement("i"); coin.className = "coin-pop"; t.appendChild(coin);
+          setTimeout(() => { t.classList.remove("bump"); coin.remove(); }, 750); blip(880);
+        }
+        if (action === "start") start();
+        if (action === "quick") openQuick();
+        if (action === "quick-close") closeQuick();
+        if (action === "quick-enter") { closeQuick(); start(); }
+        if (action === "zoom-in") zoomAt(VIEW.z * 1.4, innerWidth / 2, innerHeight / 2);
+        if (action === "zoom-out") zoomAt(VIEW.z / 1.4, innerWidth / 2, innerHeight / 2);
+        if (action === "panel-up") panelScroll(-1);
+        if (action === "panel-down") panelScroll(1);
+        if (action === "lantern") { t.classList.add("wish"); setTimeout(() => t.classList.remove("wish"), 1100); blip(660); }
+        if (action === "dawn") document.querySelector("#landing")?.classList.toggle("dawn");
+        if (action === "close") closePanel();
+        if (action === "projects") openPanel("projects");
+        if (action === "facts") toast(found.size === facts.length ? "You found every spark." : `Hunt the glows. ${facts.length - found.size} left.`);
+        if (action === "sound" || action === "vinyl" || action === "nexttrack") { // HUD button, turntable and record sleeve share one music switch
+          const on = action === "nexttrack" ? (nextTrack(), true) : toggleSound();
+          document.querySelector("#sound-btn").textContent = on ? "♪ on" : "♪ off";
+          document.querySelector(".turntable").classList.toggle("on", on);
+          toast(on ? "♪ " + trackLabel() : "Needle lifted");
+        }
+        if (action === "espresso") { openPanel("coffee"); blip(330); }
+        if (action === "talk") { TALK.i++; talkSay(TALK.i); blip(500); }
+        if (action === "window") { const night = t.classList.toggle("night"); toast(night ? "Night view ☾" : "Day view ☀"); }
+        if (action === "lamp") { const lit = t.classList.toggle("on"); toast(lit ? "Lamp on" : "Lamp off"); }
+        if (action === "trait") { const tr = traits.find((x) => x.id === t.dataset.trait); toast(`${tr.icon} ${tr.name}: ${tr.proof}`); blip(660); }
+        if (action === "say") { toast(t.dataset.msg); blip(440); }
+        if (addin) { BREW.picked.has(addin) ? BREW.picked.delete(addin) : BREW.picked.add(addin); t.classList.toggle("on"); tintCup(); blip(500); }
+        if (action === "pour") pourDrink();
+        if (action === "arcade-close") closeArcade();
+        if (action === "quote") toast(quotes[Math.floor(Math.random() * quotes.length)]);
+        if (action === "squish") { t.classList.remove("squish"); void t.offsetWidth; t.classList.add("squish"); toast("Squish. Brainstorm mode on."); blip(300); }
+        if (action === "rack") toast("Uptime: 99.9% (the 0.1% is chai breaks)");
+        if (action === "nap") { const z = t.classList.toggle("asleep"); toast(z ? "Recharging… zzz" : "Back online"); blip(z ? 200 : 600); }
+        if (action === "tabhint") toast("Tip: Tab hops between hotspots, Enter opens, Esc closes.");
+        if (action === "lights") { const off = scene().classList.toggle("dim"); toast(off ? "Lights off ☾" : "Lights on ☀"); }
+        if (action === "tv") openArcade(); // modern TV: opens the Starship Defender game
+        if (action === "console") {
+          const tv = document.querySelector(".tv");
+          tv.classList.remove("off"); tv.classList.add("boot");
+          setTimeout(() => tv.classList.remove("boot"), 1200);
+          toast("Insert coin… Player 1 ready"); blip(880); setTimeout(openArcade, 700);
+        }
+        if (action === "copy") { navigator.clipboard?.writeText(site.email); t.textContent = "Copied ✓"; toast("Email copied"); }
+        if (action === "brew") {
+          const cup = document.querySelector(".mug");
+          cup.classList.add("is-brewing"); openPanel("chai"); blip(300);
+          setTimeout(() => cup.classList.remove("is-brewing"), 2400);
+        }
+        if (filter) {
+          document.querySelectorAll(".pill").forEach((b) => b.classList.toggle("on", b === t));
+          document.querySelectorAll(".tl-item").forEach((li) => li.classList.toggle("hide", filter !== "all" && li.dataset.type !== filter));
+        }
+        if (project !== undefined) {
+          openPanel("projects");
+          const d = document.querySelectorAll("details.card")[+project];
+          if (d) { d.open = true; d.scrollIntoView({ block: "center" }); }
+        }
+        if (panel) {
+          openPanel(panel);
+          if (panel === "mascot") toast("Purrrr…");
+          if (t.classList.contains("hero")) { toast(quips[Math.floor(Math.random() * quips.length)]); blip(500); }
+        }
+        if (fact) collect(fact);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const live = scene().classList.contains("is-live");
+        if (e.key === "Escape") { closeQuick(); closePanel(); }
+        else if (!live && e.key === "Enter") start();
+        else if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); }
+        else if (activePanel && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); panelScroll(e.key === "ArrowDown" ? 1 : -1); }
+        else if (live && hotkeys[e.key]) openPanel(hotkeys[e.key]);
+      });
+
+      // Hover labels for every interactive element (uses aria-label, so it stays accessible)
+      const tip = document.querySelector("#tip");
+      document.addEventListener("pointermove", (e) => {
+        const el = e.target.closest?.("[aria-label]:not(.panel):not(.panel-close)");
+        const label = el && scene().classList.contains("is-live") ? el.getAttribute("aria-label") : "";
+        tip.textContent = label;
+        tip.classList.toggle("is-on", !!label);
+        tip.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 16}px)`;
+      });
+    }
+
+    applyTheme();
+    render();
+    bind();
+
+  </script>
+</body>
+
+</html>
